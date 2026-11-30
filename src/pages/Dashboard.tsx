@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, AlertTriangle, ArrowUpRight, Award, Ban, BarChart3, CheckCircle2, Clock, FileEdit, Layers, Loader2, type LucideIcon, MinusCircle, RefreshCw, RotateCcw, Send, ShieldCheck, UserCheck, XCircle } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
-import { canViewDashboard } from '../auth/roles';
+import { canViewCoopPlans, canViewDashboard } from '../auth/roles';
 import { CoopPlanApiError, getDashboardSummary } from '../data/coopPlanApi';
 import type { CoopPlanStatus, DashboardSummary } from '../types/coopPlan';
 import { formatDeadlineDate } from '../utils/deadline';
@@ -26,35 +26,24 @@ const deadlineNote = (s: CoopPlanStatus, d: number) => NOT_SUBMITTED.has(s) ? `�
 export default function Dashboard({ onOpenPlan }: { onOpenPlan: (planId: number) => void }) {
   const { role, getIdToken } = useAuth();
   const allowed = canViewDashboard(role);
+  const canOpenPlan = canViewCoopPlans(role);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(allowed);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ message: string; retryable: boolean } | null>(null);
 
   const loadSummary = useCallback(async () => {
     if (!allowed) return;
     setLoading(true);
     setError(null);
-    try {
-      setSummary(await getDashboardSummary(await getIdToken()));
-    } catch (err) {
-      setError(err instanceof CoopPlanApiError && err.status === 403 ? 'ไม่มีสิทธิ์เข้าถึงหน้า Dashboard (เฉพาะ STAFF และ ADMIN)' : 'โหลดข้อมูลภาพรวมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
-    } finally {
-      setLoading(false);
-    }
+    try { setSummary(await getDashboardSummary(await getIdToken())); } catch (err) {
+      const denied = err instanceof CoopPlanApiError && (err.status === 401 || err.status === 403);
+      setError({ message: err instanceof CoopPlanApiError && err.status === 403 ? 'ไม่มีสิทธิ์เข้าถึงหน้า Dashboard (เฉพาะ STAFF และ ADMIN)' : 'โหลดข้อมูลภาพรวมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', retryable: !denied });
+    } finally { setLoading(false); }
   }, [allowed, getIdToken]);
-
   useEffect(() => { void loadSummary(); }, [loadSummary]);
-
   if (!allowed) return <main className="mx-auto max-w-4xl px-4 py-12 text-center"><p className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-700">ไม่มีสิทธิ์เข้าถึงหน้า Dashboard (เฉพาะ STAFF และ ADMIN เท่านั้น)</p></main>;
-
   const c = summary?.statusCounts;
-  const kpis: Array<[string, number, string, LucideIcon]> = c ? [
-    ['แผนทั้งหมด', summary.totalPlans, 'border-blue-200 bg-blue-50/60 text-blue-700', Layers],
-    ['กำลังพิจารณา', (c.SUBMITTED ?? 0) + (c.ENDORSED ?? 0) + (c.ELIGIBLE ?? 0), 'border-amber-200 bg-amber-50/60 text-amber-700', Clock],
-    ['คัดเลือก/อนุมัติ', (c.SELECTED ?? 0) + (c.APPROVED ?? 0), 'border-emerald-200 bg-emerald-50/60 text-emerald-700', CheckCircle2],
-    ['ค้าง / เกินกำหนด', summary.overdueCount, 'border-rose-200 bg-rose-50/60 text-rose-700', AlertTriangle],
-  ] : [];
-
+  const kpis: Array<[string, number, string, LucideIcon]> = c ? [['แผนทั้งหมด', summary.totalPlans, 'border-blue-200 bg-blue-50/60 text-blue-700', Layers], ['กำลังพิจารณา', (c.SUBMITTED ?? 0) + (c.ENDORSED ?? 0) + (c.ELIGIBLE ?? 0), 'border-amber-200 bg-amber-50/60 text-amber-700', Clock], ['คัดเลือก/อนุมัติ', (c.SELECTED ?? 0) + (c.APPROVED ?? 0), 'border-emerald-200 bg-emerald-50/60 text-emerald-700', CheckCircle2], ['ค้าง / เกินกำหนด', summary.overdueCount, 'border-rose-200 bg-rose-50/60 text-rose-700', AlertTriangle]] : [];
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -65,7 +54,7 @@ export default function Dashboard({ onOpenPlan }: { onOpenPlan: (planId: number)
         <button type="button" onClick={() => void loadSummary()} disabled={loading} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />รีเฟรช</button>
       </div>
       {loading && <div className="flex items-center justify-center py-12 text-slate-500"><Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />กำลังคำนวณภาพรวม...</div>}
-      {!loading && error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div>}
+      {!loading && error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><span>{error.message}</span>{error.retryable && <button type="button" onClick={() => void loadSummary()} className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100">ลองอีกครั้ง</button>}</div>}
       {!loading && !error && summary && (
         <div className="space-y-8">
           <section aria-label="สรุปภาพรวม" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -106,7 +95,7 @@ export default function Dashboard({ onOpenPlan }: { onOpenPlan: (planId: number)
                           <td className="px-4 py-3 text-slate-700">{STATUS_LABEL[p.status] ?? p.status}</td>
                           <td className="px-4 py-3 text-slate-600">{p.company_short_name || p.company_name || '-'} ({p.period_name || '-'})</td>
                           <td className="px-4 py-3"><span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${late ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>{late ? <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" /> : <Clock className="h-3.5 w-3.5" aria-hidden="true" />}{formatDeadlineDate(p.submission_deadline)} · {deadlineNote(p.status, p.days_overdue)}</span></td>
-                          <td className="px-4 py-3 text-right"><button type="button" onClick={() => onOpenPlan(p.plan_id)} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline">เปิดดูแผน #{p.plan_id}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></button></td>
+                          <td className="px-4 py-3 text-right">{canOpenPlan ? <button type="button" onClick={() => onOpenPlan(p.plan_id)} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline">เปิดดูแผน #{p.plan_id}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></button> : <span className="text-xs text-slate-400">เฉพาะ STAFF</span>}</td>
                         </tr>
                       ); })}
                     </tbody>
@@ -118,7 +107,7 @@ export default function Dashboard({ onOpenPlan }: { onOpenPlan: (planId: number)
                       <div className="flex items-start justify-between gap-2"><div className="font-medium text-slate-900">{p.student_id} {p.first_name} {p.last_name}</div><span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${late ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>{late ? <AlertCircle className="h-3 w-3" aria-hidden="true" /> : <Clock className="h-3 w-3" aria-hidden="true" />}{deadlineNote(p.status, p.days_overdue)}</span></div>
                       <div className="mt-1 text-xs text-slate-600">{STATUS_LABEL[p.status] ?? p.status} · {p.company_short_name || p.company_name || '-'} ({p.period_name || '-'})</div>
                       <div className="mt-1 text-xs text-slate-500">กำหนดส่ง: {formatDeadlineDate(p.submission_deadline)}</div>
-                      <button type="button" onClick={() => onOpenPlan(p.plan_id)} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline">เปิดดูแผน #{p.plan_id}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                      {canOpenPlan && <button type="button" onClick={() => onOpenPlan(p.plan_id)} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline">เปิดดูแผน #{p.plan_id}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></button>}
                     </div>
                   ); })}
                 </div>
