@@ -38,7 +38,7 @@ describe('GET /coop-plans/dashboard (#266)', () => {
 
     expect(queryMock).toHaveBeenCalledTimes(2);
     expect(queryMock.mock.calls[0][0]).toMatch(/FROM coop_plans GROUP BY status/);
-    expect(queryMock.mock.calls[1][0]).toMatch(/p\.status NOT IN \('APPROVED', 'REJECTED'\)/);
+    expect(queryMock.mock.calls[1][0]).toMatch(/p\.status NOT IN \('APPROVED', 'REJECTED', 'SELECTED', 'NOT_SELECTED', 'NOT_ELIGIBLE'\)/);
     expect(queryMock.mock.calls[1][0]).toMatch(/sch\.end_date < \(NOW\(\) AT TIME ZONE 'Asia\/Bangkok'\)::date/);
   });
 

@@ -20,7 +20,7 @@ JOIN (
   SELECT period_id, MAX(end_date) AS end_date FROM coop_schedules
   WHERE activity_type = 'APPLICATION' GROUP BY period_id
 ) sch ON sch.period_id = p.period_id
-WHERE p.status NOT IN ('APPROVED', 'REJECTED')
+WHERE p.status NOT IN ('APPROVED', 'REJECTED', 'SELECTED', 'NOT_SELECTED', 'NOT_ELIGIBLE')
   AND sch.end_date < (NOW() AT TIME ZONE 'Asia/Bangkok')::date
 ORDER BY sch.end_date ASC, p.plan_id ASC`;
 

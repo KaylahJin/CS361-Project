@@ -22,13 +22,15 @@ describe('Dashboard (#266)', () => {
 
   it('renders status counts and navigates to plan detail when clicking an overdue plan', async () => {
     getDashboardSummaryMock.mockResolvedValue({
-      totalPlans: 4, statusCounts: { ...EMPTY, SUBMITTED: 2, PREPARING: 1, APPROVED: 1 }, overdueCount: 1,
-      overduePlans: [{ plan_id: 21, student_id: '6609610001', status: 'PREPARING', first_name: 'สมชาย', last_name: 'ใจดี', company_name: 'บ.ตัวอย่าง', company_short_name: 'EX', period_name: '1/2569', submission_deadline: '2026-11-20', days_overdue: 6 }],
+      totalPlans: 4, statusCounts: { ...EMPTY, SUBMITTED: 2, PREPARING: 1, APPROVED: 1 }, overdueCount: 2,
+      overduePlans: [{ plan_id: 21, student_id: '6609610001', status: 'PREPARING', first_name: 'สมชาย', last_name: 'ใจดี', company_name: 'บ.ตัวอย่าง', company_short_name: 'EX', period_name: '1/2569', submission_deadline: '2026-11-20', days_overdue: 6 }, { plan_id: 22, student_id: '6609610002', status: 'SUBMITTED', first_name: 'สมหญิง', last_name: 'ตั้งใจ', company_name: 'บ.สอง', company_short_name: 'S2', period_name: '1/2569', submission_deadline: '2026-11-20', days_overdue: 3 }],
     });
     const onOpenPlan = vi.fn();
     render(<Dashboard onOpenPlan={onOpenPlan} />);
     expect(await screen.findByText('ทั้งหมด 4 แผน')).toBeInTheDocument();
     expect(screen.getAllByText(/6609610001 สมชาย ใจดี/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/ยังไม่ส่ง \(เลยกำหนด 6 วัน\)/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/รอตรวจ\/ค้าง \(3 วันหลังปิดรับ\)/).length).toBeGreaterThan(0);
     await userEvent.click(screen.getAllByRole('button', { name: /เปิดดูแผน #21/ })[0]);
     expect(onOpenPlan).toHaveBeenCalledWith(21);
   });

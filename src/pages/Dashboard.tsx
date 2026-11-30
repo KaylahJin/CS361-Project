@@ -19,6 +19,9 @@ const STATUS_META: Array<[CoopPlanStatus, string, string]> = [
   ['REJECTED', 'ไม่อนุมัติ', 'border-rose-200 bg-rose-50 text-rose-700'],
 ];
 const STATUS_LABEL = Object.fromEntries(STATUS_META.map(([s, l]) => [s, l])) as Record<CoopPlanStatus, string>;
+const NOT_SUBMITTED = new Set<CoopPlanStatus>(['PREPARING', 'RETURNED']);
+const deadlineNote = (status: CoopPlanStatus, days: number) =>
+  NOT_SUBMITTED.has(status) ? `ยังไม่ส่ง (เลยกำหนด ${days} วัน)` : `รอตรวจ/ค้าง (${days} วันหลังปิดรับ)`;
 
 export default function Dashboard({ onOpenPlan }: { onOpenPlan: (planId: number) => void }) {
   const { role, getIdToken } = useAuth();
@@ -44,21 +47,13 @@ export default function Dashboard({ onOpenPlan }: { onOpenPlan: (planId: number)
 
   useEffect(() => { void loadSummary(); }, [loadSummary]);
 
-  if (!allowed) {
-    return (
-      <main className="mx-auto max-w-4xl px-4 py-12 text-center">
-        <p className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-700">ไม่มีสิทธิ์เข้าถึงหน้า Dashboard (เฉพาะ STAFF และ ADMIN เท่านั้น)</p>
-      </main>
-    );
-  }
+  if (!allowed) return <main className="mx-auto max-w-4xl px-4 py-12 text-center"><p className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-700">ไม่มีสิทธิ์เข้าถึงหน้า Dashboard (เฉพาะ STAFF และ ADMIN เท่านั้น)</p></main>;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <BarChart3 className="h-6 w-6 text-blue-600" aria-hidden="true" />ภาพรวมแผนสหกิจศึกษา
-          </h1>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900"><BarChart3 className="h-6 w-6 text-blue-600" aria-hidden="true" />ภาพรวมแผนสหกิจศึกษา</h1>
           <p className="mt-1 text-sm text-slate-600">สรุปจำนวนนักศึกษาตามสถานะและรายการค้างหรือเกินกำหนดจากข้อมูลล่าสุด</p>
         </div>
         <button type="button" onClick={() => void loadSummary()} disabled={loading} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
@@ -103,7 +98,7 @@ export default function Dashboard({ onOpenPlan }: { onOpenPlan: (planId: number)
                           <td className="px-4 py-3 font-medium text-slate-900">{p.student_id} {p.first_name} {p.last_name}</td>
                           <td className="px-4 py-3 text-slate-700">{STATUS_LABEL[p.status] ?? p.status}</td>
                           <td className="px-4 py-3 text-slate-600">{p.company_short_name || p.company_name || '-'} ({p.period_name || '-'})</td>
-                          <td className="px-4 py-3 text-rose-700">{formatDeadlineDate(p.submission_deadline)} (เกิน {p.days_overdue} วัน)</td>
+                          <td className="px-4 py-3 text-rose-700">{formatDeadlineDate(p.submission_deadline)} · {deadlineNote(p.status, p.days_overdue)}</td>
                           <td className="px-4 py-3 text-right"><button type="button" onClick={() => onOpenPlan(p.plan_id)} className="text-sm font-medium text-blue-600 hover:underline">เปิดดูแผน #{p.plan_id}</button></td>
                         </tr>
                       ))}
@@ -115,9 +110,10 @@ export default function Dashboard({ onOpenPlan }: { onOpenPlan: (planId: number)
                     <div key={p.plan_id} className="rounded-xl border border-slate-200 bg-white p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="font-medium text-slate-900">{p.student_id} {p.first_name} {p.last_name}</div>
-                        <span className="text-xs font-medium text-rose-700">เกิน {p.days_overdue} วัน</span>
+                        <span className="text-xs font-medium text-rose-700">{deadlineNote(p.status, p.days_overdue)}</span>
                       </div>
-                      <div className="mt-1 text-xs text-slate-600">{STATUS_LABEL[p.status] ?? p.status} · {p.company_short_name || p.company_name || '-'}</div>
+                      <div className="mt-1 text-xs text-slate-600">{STATUS_LABEL[p.status] ?? p.status} · {p.company_short_name || p.company_name || '-'} ({p.period_name || '-'})</div>
+                      <div className="mt-1 text-xs text-slate-500">กำหนดส่ง: {formatDeadlineDate(p.submission_deadline)}</div>
                       <button type="button" onClick={() => onOpenPlan(p.plan_id)} className="mt-3 text-xs font-medium text-blue-600 hover:underline">เปิดดูแผน #{p.plan_id}</button>
                     </div>
                   ))}

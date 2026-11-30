@@ -46,6 +46,7 @@ import { confirmAttachment } from './confirmAttachment.mjs';
 import { deleteAttachment } from './deleteAttachment.mjs';
 import { listAttachments } from './listAttachments.mjs';
 import { downloadAttachmentUrl } from './downloadAttachmentUrl.mjs';
+import { exportCoopPlans } from './exportCoopPlans.mjs';
 
 const ROUTES = Object.assign(Object.create(null), {
   'GET /companies': listCompanies,
@@ -59,6 +60,7 @@ const ROUTES = Object.assign(Object.create(null), {
   'GET /periods': listPeriods,
   'GET /coop-plans': listCoopPlans,
   'GET /coop-plans/dashboard': getDashboardSummary,
+  'GET /coop-plans/export': exportCoopPlans,
   'GET /coop-plans/{planId}': getCoopPlanById,
   'POST /coop-plans': createCoopPlan,
   'PATCH /coop-plans/{planId}': updateCoopPlan,
