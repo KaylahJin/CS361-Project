@@ -1,4 +1,5 @@
   import "dotenv/config";
+  import { userInfo } from "node:os";
   import { readFile, writeFile, mkdir } from "node:fs/promises";
   import { dirname, resolve } from "node:path";
   import { parseArgs } from "node:util";
@@ -28,6 +29,7 @@
       courses: { type: "string", default: "infra/migrate/source/student-import/samples/student_courses.csv" },
       report: { type: "string", default: "reports/import-report.json" },
       "dry-run": { type: "boolean", default: false },
+      "imported-by": { type: "string" },
     },
     strict: true,
   }); 
@@ -36,6 +38,7 @@
   const coursesPath = resolve(values.courses!);
   const reportPath = resolve(values.report!);
   const dryRun = Boolean(values["dry-run"]);
+  const importedBy = values["imported-by"] || process.env.IMPORTED_BY || userInfo().username;
 
   function newSummary(): ImportSummary {
     return { total: 0, inserted: 0, updated: 0, skipped: 0, failed: 0, results: [] };
@@ -180,7 +183,6 @@
     rowNumber: number,
   ): Promise<ImportRowResult> {
     try {
-      await client.query("BEGIN");
       const existing = await client.query(
         `SELECT student_id, first_name, last_name, email, phone, TO_CHAR(birth_date, 'YYYY-MM-DD') AS birth_date, curriculum, gpa
         FROM students WHERE student_id = $1 FOR UPDATE`,
@@ -189,7 +191,6 @@
 
       if (existing.rowCount) {
         if (studentMatches(existing.rows[0], row)) {
-          await client.query("COMMIT");
           return { file: "students.csv", row: rowNumber, key: row.student_id, status: "SKIPPED", message: "ข้อมูลตรงกับฐานข้อมูลแล้ว" };
         }
 
@@ -201,7 +202,6 @@
           WHERE student_id = $1`,
           [row.student_id, row.first_name, row.last_name, row.email, preserved.phone, preserved.birth_date, row.curriculum, preserved.gpa],
         );
-        await client.query("COMMIT");
         return { file: "students.csv", row: rowNumber, key: row.student_id, status: "UPDATED", message: "ปรับปรุงข้อมูลนักศึกษาเดิม" };
       }
 
@@ -211,10 +211,8 @@
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
         [row.student_id, row.first_name, row.last_name, row.email, row.phone, row.birth_date, row.curriculum, row.gpa],
       );
-      await client.query("COMMIT");
       return { file: "students.csv", row: rowNumber, key: row.student_id, status: "INSERTED", message: "เพิ่มนักศึกษาใหม่" };
     } catch (error) {
-      await rollbackSafely(client);
       return {
         file: "students.csv",
         row: rowNumber,
@@ -231,10 +229,8 @@
     rowNumber: number,
   ): Promise<ImportRowResult> {
     try {
-      await client.query("BEGIN");
       const student = await client.query("SELECT 1 FROM students WHERE student_id = $1", [row.student_id]);
       if (!student.rowCount) {
-        await rollbackSafely(client);
         return {
           file: "student_courses.csv",
           row: rowNumber,
@@ -251,7 +247,6 @@
       );
 
       if (existing.rowCount && courseMatches(existing.rows[0], row)) {
-        await client.query("COMMIT");
         return { file: "student_courses.csv", row: rowNumber, key: `${row.student_id}/${row.course_code}`, status: "SKIPPED", message: "ผลการเรียนตรงกับฐานข้อมูลแล้ว" };
       }
 
@@ -261,7 +256,6 @@
           WHERE student_id = $1 AND course_code = $2`,
           [row.student_id, row.course_code, row.status, row.grade_point],
         );
-        await client.query("COMMIT");
         return { file: "student_courses.csv", row: rowNumber, key: `${row.student_id}/${row.course_code}`, status: "UPDATED", message: "ปรับปรุงผลการเรียนเดิม" };
       }
 
@@ -270,10 +264,8 @@
         VALUES ($1, $2, $3, $4)`,
         [row.student_id, row.course_code, row.status, row.grade_point],
       );
-      await client.query("COMMIT");
       return { file: "student_courses.csv", row: rowNumber, key: `${row.student_id}/${row.course_code}`, status: "INSERTED", message: "เพิ่มผลการเรียนใหม่" };
     } catch (error) {
-      await rollbackSafely(client);
       return {
         file: "student_courses.csv",
         row: rowNumber,
@@ -305,10 +297,12 @@
     dryRun: boolean,
     studentSummary: ImportSummary,
     courseSummary: ImportSummary,
+    importedBy: string,
   ): Promise<void> {
     const report = {
       generatedAt: new Date().toISOString(),
       dryRun,
+      importedBy,
       students: studentSummary,
       studentCourses: courseSummary,
     };
@@ -423,12 +417,14 @@
     printSummary("Students", studentSummary);
     printSummary("Student courses / grades", courseSummary);
 
-    await saveReport(reportPath, true, studentSummary, courseSummary);
+    await saveReport(reportPath, true, studentSummary, courseSummary, importedBy);
     return;
   }
     if (
       !studentParseFailed &&
       !courseParseFailed &&
+      studentSummary.failed === 0 &&
+      courseSummary.failed === 0 &&
       (studentsRecords.length > 0 || courseRecords.length > 0)
     ) {
 
@@ -455,6 +451,7 @@
 
         try {
           console.log(">>> เชื่อมต่อ Database สำเร็จแล้ว!");
+          await client.query("BEGIN");
 
           console.log(
             `>>> กำลังนำเข้าข้อมูลนักศึกษา (${studentsRecords.length} รายการ)...`,
@@ -472,6 +469,9 @@
           }
 
           console.log(">>> นำเข้าข้อมูลนักศึกษาเสร็จสิ้น");
+          if (studentSummary.failed > 0) {
+            await rollbackSafely(client);
+          } else {
 
           console.log(
             `>>> กำลังนำเข้าผลการเรียน (${courseRecords.length} รายการ)...`,
@@ -489,6 +489,19 @@
           }
 
           console.log(">>> นำเข้าผลการเรียนเสร็จสิ้น");
+            if (courseSummary.failed > 0) {
+              await rollbackSafely(client);
+            } else {
+              await client.query(
+                `INSERT INTO import_audit
+                 (imported_by, students_file, courses_file, student_count, course_count)
+                 VALUES ($1, $2, $3, $4, $5)`,
+                [importedBy, studentsPath, coursesPath, studentsRecords.length, courseRecords.length],
+              );
+              await client.query("COMMIT");
+              console.log(">>> บันทึกผู้และเวลานำเข้าเรียบร้อยแล้ว");
+            }
+          }
         } finally {
           client.release();
         }
@@ -505,6 +518,7 @@
       false,
       studentSummary,
       courseSummary,
+      importedBy,
     );
 
     if (studentSummary.failed + courseSummary.failed > 0) {

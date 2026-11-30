@@ -156,6 +156,8 @@ apply_v3_migration() {
   # CSV export audit and its least-privilege insert grants (V7).
   echo "--- migrate/migrations/v7_01_plan_export_upgrade.sql"
   run_sql "$REPO_ROOT/infra/migrate/migrations/v7_01_plan_export_upgrade.sql" || return 1
+  echo "--- migrate/migrations/v7_02_student_import_upgrade.sql"
+  run_sql "$REPO_ROOT/infra/migrate/migrations/v7_02_student_import_upgrade.sql" || return 1
 }
 
 # Needs Cognito, so it is skipped rather than fatal when this stack has no
