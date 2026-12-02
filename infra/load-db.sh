@@ -126,38 +126,29 @@ SQL
 apply_v3_migration() {
   local migration
 
+  # Order matters. v3_03: period criteria (#151) — without it a fresh load has
+  # no periods.min_gpa and every submit answers 500. v3_04: the COMMITTEE role
+  # only exists from here on, so it runs before the account seeding.
+  # v3_05: one plan per period counts SELECTED / NOT_SELECTED too (#149).
+  # v7_01: CSV export audit and its least-privilege insert grants.
   for migration in \
     "$V3_MIGRATION" \
     "$REPO_ROOT/infra/migrate/migrations/v3_02_cognito_sub_cascade.sql" \
     "$V3_ATTACHMENTS_MIGRATION" \
-    "$REPO_ROOT/infra/migrate/migrations/v3_02_least_privilege.sql"
+    "$REPO_ROOT/infra/migrate/migrations/v3_02_least_privilege.sql" \
+    "$REPO_ROOT/infra/migrate/migrations/v3_03_upgrade.sql" \
+    "$REPO_ROOT/infra/migrate/migrations/v3_04_review_steps_upgrade.sql" \
+    "$REPO_ROOT/infra/migrate/migrations/v3_05_one_plan_per_period_upgrade.sql" \
+    "$REPO_ROOT/infra/migrate/migrations/v7_01_plan_export_upgrade.sql" \
+    "$REPO_ROOT/infra/migrate/migrations/v7_02_student_import_upgrade.sql"
   do
     if [ ! -f "$migration" ]; then
       echo "error: migration not found: $migration" >&2
       return 1
     fi
-
-  if [ ! -f "$V3_ATTACHMENTS_MIGRATION" ]; then
-    echo "--- v3_02 attachments migration: NOT FOUND" >&2
-    return 1
-  fi
-  echo "--- migrate/migrations/v3_02_attachments_upgrade.sql"
-  run_sql "$V3_ATTACHMENTS_MIGRATION" || return 1
-  # Period criteria (#151). Without it a fresh load has no periods.min_gpa, and
-  # the eligibility query behind every submit answers 500.
-  echo "--- migrate/migrations/v3_03_upgrade.sql"
-  run_sql "$REPO_ROOT/infra/migrate/migrations/v3_03_upgrade.sql" || return 1
-  # Before the account seeding: the COMMITTEE role only exists from here on.
-  echo "--- migrate/migrations/v3_04_review_steps_upgrade.sql"
-  run_sql "$REPO_ROOT/infra/migrate/migrations/v3_04_review_steps_upgrade.sql" || return 1
-  # One plan per period counts SELECTED / NOT_SELECTED too (#149).
-  echo "--- migrate/migrations/v3_05_one_plan_per_period_upgrade.sql"
-  run_sql "$REPO_ROOT/infra/migrate/migrations/v3_05_one_plan_per_period_upgrade.sql" || return 1
-  # CSV export audit and its least-privilege insert grants (V7).
-  echo "--- migrate/migrations/v7_01_plan_export_upgrade.sql"
-  run_sql "$REPO_ROOT/infra/migrate/migrations/v7_01_plan_export_upgrade.sql" || return 1
-  echo "--- migrate/migrations/v7_02_student_import_upgrade.sql"
-  run_sql "$REPO_ROOT/infra/migrate/migrations/v7_02_student_import_upgrade.sql" || return 1
+    echo "--- migrate/migrations/$(basename "$migration")"
+    run_sql "$migration" || return 1
+  done
 }
 
 # Needs Cognito, so it is skipped rather than fatal when this stack has no
