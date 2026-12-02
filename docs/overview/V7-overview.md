@@ -170,8 +170,8 @@ flowchart LR
 
 | issue | งาน | Assignee | Reviewer | ชม. | รอ | สถานะ (2 ธ.ค.) |
 |---|---|---|---|---:|---|---|
-| #257 | Definition | @SunanthidaPhaengbao | ทุกคน (Grill) | 3 | — | เปิด |
-| #258 | Boundary | @SunanthidaPhaengbao | ทุกคน (Grill) | 3 | #257 | เปิด |
+| #257 | Definition | @SunanthidaPhaengbao | ทุกคน (Grill) | 3 | — | ปิดแล้ว (2 ธ.ค.) |
+| #258 | Boundary | @SunanthidaPhaengbao | ทุกคน (Grill) | 3 | #257 | ปิดแล้ว (2 ธ.ค.) |
 | #262 | Overview & Architecture (issue หลัก) | @SunanthidaPhaengbao | — | 18 | #257, #258 | เปิด |
 | #259 | เอกสารนี้ | @SunanthidaPhaengbao | @KaylahJin | 6 | #257, #258, #263 | เปิด · PR #265 |
 | #260 | หลักฐาน Architecture จาก AWS | @Tatdanai6609611964 | @Pawit-Billamas | 5 | #259 | เปิด · PR #288 ทำโดย @Pawit-Billamas แทน ขอรีวิวจาก @SunanthidaPhaengbao |
