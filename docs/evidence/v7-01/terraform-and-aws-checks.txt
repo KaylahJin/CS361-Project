@@ -2,7 +2,11 @@
 Generated: 2026-11-25T22:39:35+07:00
 Commit SHA (main): 286451c5e8cd9f180ea069efbc3255d905f35aa4
 
-=== 1. Terraform Format & Validate on main (286451c) ===
+=== 1. Terraform Version, Format & Validate on main (286451c) ===
+$ terraform version
+Terraform v1.16.4
+on windows_amd64
+
 $ terraform -chdir=infra/terraform fmt -check -recursive
 (exit code 0 — no formatting drift)
 
@@ -26,8 +30,10 @@ $ npm run build
 
 === 3. Observed AWS Attributes from Archived Terraform States (Sanitized) ===
 Source A: Learner Lab stack (us-east-1, archived tfstate before teardown; IPs/IDs/secrets masked)
+- Archived Timestamp: 2026-11-17T22:51:21+07:00 (`terraform.tfstate.old-lab-account.bak`, commit SHA: ไม่ทราบ Commit SHA แน่ชัด เนื่องจากไฟล์ tfstate ไม่ได้ commit ใน Git)
+- Command used to extract attributes from state: `terraform -chdir=infra/terraform state show -state=terraform.tfstate.old-lab-account.bak aws_db_instance.coop_db`, `aws_lambda_function.companies`, `aws_security_group_rule.rds_ingress_from_dev_ip`
 - RDS (aws_db_instance.coop_db):
-  instance_class          = db.t3.micro (1 GiB RAM; variables.tf default = db.t4g.micro, 1 GiB RAM)
+  instance_class          = db.t3.micro (1 GiB RAM from local terraform.tfvars; variables.tf default = db.t4g.micro)
   engine_version          = 16.15
   publicly_accessible     = true
   multi_az                = false
@@ -39,12 +45,14 @@ Source A: Learner Lab stack (us-east-1, archived tfstate before teardown; IPs/ID
   runtime                        = nodejs22.x
   memory_size                    = 128
   timeout                        = 10
-  reserved_concurrent_executions = -1 (unreserved)
+  reserved_concurrent_executions = -1 (unreserved AWS default; not set in lambda.tf)
 - Security Group Rules (aws_security_group.rds):
   rds_ingress_from_lambda : TCP 5432 <- source_security_group_id (aws_security_group.lambda)
   rds_ingress_from_dev_ip : TCP 5432 <- <DEV_PUBLIC_IP>/32
 
 Source B: Verification stack (ap-southeast-2, archived tfstate before teardown; IPs/IDs/secrets masked)
+- Archived Timestamp: 2026-11-23 (before `terraform destroy`; local `terraform.tfstate.backup`, commit SHA: ไม่ทราบ Commit SHA แน่ชัด เนื่องจากไฟล์ tfstate ไม่ได้ commit ใน Git)
+- Command used to extract attributes from state: `terraform -chdir=infra/terraform state show aws_db_instance.coop_db`, `aws_security_group_rule.rds_ingress_from_dev_ip` (before destroy)
 - RDS (aws_db_instance.coop_db):
   instance_class          = db.t3.micro
   engine_version          = 16.15
@@ -57,20 +65,20 @@ Source B: Verification stack (ap-southeast-2, archived tfstate before teardown; 
   rds_ingress_from_lambda : TCP 5432 <- source_security_group_id (aws_security_group.lambda)
   rds_ingress_from_dev_ip : TCP 5432 <- <DEV_PUBLIC_IP>/32
 
-Source C: Previously committed AWS CLI evidence (2026-11-02, us-east-1 Learner Lab)
+Source C: Previously committed AWS CLI evidence (2026-11-02, us-east-1 Learner Lab, legacy RDS Proxy era)
 - docs/evidence/190-06-aws-rds-security-group-inbound.txt:
-  Observed a manual 0.0.0.0/0 rule alongside 203.0.113.4/32 and Lambda SG on TCP 5432.
-  Demonstrates drift risk when security_groups.tf / variables.tf does not strictly enforce /32 CIDR.
+  Observed a 0.0.0.0/0 rule with description "Dev direct access" (matching security_groups.tf:54) alongside 203.0.113.4/32 and Lambda SG on TCP 5432.
+  There is NO evidence this 0.0.0.0/0 rule was added manually outside Terraform; variables.tf:58 accepts any CIDR /0 to /32 (Terraform does NOT enforce /32).
 - docs/evidence/190-07-aws-rds-instance.txt:
   PubliclyAccessible = true, Engine = postgres, EngineVersion = 16.15, Port = 5432.
 
-=== 4. RDS max_connections Status (No Live AWS Run on 2026-11-25) ===
-- Reason live `SHOW max_connections;` was not re-executed on AWS RDS on 2026-11-25:
-  Learner Lab credits are exhausted (#263 / V7-overview.md §7) and the temporary AWS stack
-  was destroyed (`terraform destroy`) to prevent ongoing RDS charges.
-- Formula (AWS RDS PostgreSQL default parameter group + CS361 Module10 p.27):
+=== 4. RDS max_connections Status (No Live RDS Query for This Report) ===
+- Reason live `SHOW max_connections;` was not run on AWS RDS for this report:
+  Temporary AWS stacks are torn down (`terraform destroy`) after verification to conserve Learner Lab credits
+  and avoid leaving RDS running, and per the D-1 decision in #263 no extra AWS config deployment is performed.
+- Formula (upper bound from formula — true value is lower; NOT live-queried):
   AWS RDS default max_connections = LEAST({DBInstanceClassMemory / 9531392}, 5000)
-  For db.t4g.micro / db.t3.micro (1 GiB = 1,073,741,824 bytes):
-    floor(1,073,741,824 / 9,531,392) = 112 connections (formula-derived; not live-queried)
-  With db.mjs MAX_CONNECTIONS = 5 per Lambda execution context, reserve others = 12 (admin/RDS/psql):
-    safe_lambda_concurrency = floor((112 - 12) * 0.8 / 5) = 16 concurrent execution contexts
+  For db.t4g.micro / db.t3.micro using full 1 GiB RAM (1,073,741,824 bytes — OS/RDS reserved memory not subtracted):
+    floor(1,073,741,824 / 9,531,392) = 112 connections (เพดานบนจากสูตร ค่าจริงต่ำกว่านี้)
+  With db.mjs MAX_CONNECTIONS = 5 (worst-case per Lambda execution context), reserve others = 12 (admin/RDS/psql):
+    safe_lambda_concurrency = floor((112 - 12) * 0.8 / 5) = 16 concurrent execution contexts (เพดานบนจากสูตร ค่าจริงต่ำกว่านี้)
