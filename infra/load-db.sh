@@ -131,6 +131,7 @@ apply_v3_migration() {
   # only exists from here on, so it runs before the account seeding.
   # v3_05: one plan per period counts SELECTED / NOT_SELECTED too (#149).
   # v7_01: CSV export audit and its least-privilege insert grants.
+  # v7_02: grants endorse / screen / select need under coop_app (#296).
   for migration in \
     "$V3_MIGRATION" \
     "$REPO_ROOT/infra/migrate/migrations/v3_02_cognito_sub_cascade.sql" \
@@ -139,7 +140,8 @@ apply_v3_migration() {
     "$REPO_ROOT/infra/migrate/migrations/v3_03_upgrade.sql" \
     "$REPO_ROOT/infra/migrate/migrations/v3_04_review_steps_upgrade.sql" \
     "$REPO_ROOT/infra/migrate/migrations/v3_05_one_plan_per_period_upgrade.sql" \
-    "$REPO_ROOT/infra/migrate/migrations/v7_01_plan_export_upgrade.sql"
+    "$REPO_ROOT/infra/migrate/migrations/v7_01_plan_export_upgrade.sql" \
+    "$REPO_ROOT/infra/migrate/migrations/v7_02_review_step_grants_upgrade.sql"
   do
     if [ ! -f "$migration" ]; then
       echo "error: migration not found: $migration" >&2
