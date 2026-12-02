@@ -1,4 +1,4 @@
--- V7-02: grants coop_app was missing for the review steps (#296).
+-- V7-03: grants coop_app was missing for the review steps (#296).
 --
 -- v3_02_least_privilege.sql was written before two later changes, so on a
 -- database that runs the API as coop_app, endorse / screen / select answer
