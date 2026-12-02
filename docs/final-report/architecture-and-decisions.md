@@ -26,7 +26,7 @@ flowchart LR
 |---|---|---|---|
 | S3 static website | FR1–FR10 (หน้าเว็บ) | ไม่ต้องดูแล server สำหรับไฟล์ static | เป็น HTTP เพราะ Learner Lab ใช้ CloudFront ไม่ได้ |
 | Cognito User Pool | FR7 ตัวตนและสิทธิ์ | ไม่ต้องเก็บรหัสผ่านเอง (รหัสผ่าน ≥ 12 ตัวอักษร, token อายุ 60 นาที) | ผูกกับ AWS ยังไม่เชื่อม SSO ของมหาวิทยาลัย |
-| API Gateway + JWT authorizer | FR3–FR10 | request ที่ไม่มี token ถูกปฏิเสธก่อนถึง Lambda | ใช้ throttling ค่า default ของบัญชี |
+| API Gateway + JWT authorizer | FR3–FR10 | route ที่ต้อง login จะปฏิเสธ request ที่ไม่มี token ก่อนถึง Lambda ส่วน route สาธารณะ (ขั้นตอน เกณฑ์ กำหนดการ บริษัท และตำแหน่ง) ตั้งใจไม่มี authorizer ตาม `route-policy.mjs` | ใช้ throttling ค่า default ของบัญชี |
 | Lambda `companies` ตัวเดียว | FR1–FR10 | ตรวจสิทธิ์จาก `sub` ใน JWT ไม่เชื่อ `student_id` ที่ client ส่งมา | ใช้ `LabRole` ร่วมกัน, ทุก route อยู่ใน function เดียว |
 | RDS PostgreSQL | FR2, FR5–FR9 (Source of Truth) | constraint ของสถานะและความสัมพันธ์บังคับที่ DB | single-AZ, `publicly_accessible = true` |
 | S3 attachments | FR3 ไฟล์แนบ | bucket private, Block Public Access, SSE-AES256 | สร้างด้วย script ไม่ใช่ Terraform |
@@ -36,8 +36,8 @@ flowchart LR
 
 1. **Serverless ทั้งระบบ ยกเว้น DB** เพราะทีมมี 5 คน ระบบใช้ในรายวิชา และ traffic ต่ำ จึงไม่ควรต้องดูแล server เอง ค่า Lambda และ API Gateway คิดตามจำนวน request ส่วนค่าคงที่มีแค่ RDS
 2. **PostgreSQL เป็น Source of Truth เดียว** เพราะข้อมูลแผนสหกิจผูกกันหลายตาราง (นักศึกษา ตำแหน่ง รอบ ประวัติรีวิว) ต้องใช้ transaction และ constraint ระดับ DB ตัวเลข Dashboard (FR9) จึงคำนวณสดจาก `coop_plans` ไม่เก็บซ้ำ
-3. **ตรวจสิทธิ์สองชั้น** ชั้นแรกคือ API Gateway ตรวจว่า token ถูกต้อง ชั้นที่สองคือ Lambda ตรวจ role และความเป็นเจ้าของข้อมูล เพราะ Learner Lab ไม่ให้แยก IAM role ต่อ function ความปลอดภัยจึงต้องอยู่ที่ระดับแอปและ DB user `coop_app` ที่สิทธิ์จำกัด
-4. **ทุกอย่างสร้างใหม่ได้จาก repo** (Terraform, `schema.sql`, migration, seed) เพราะ session ของ Learner Lab หมดอายุเป็นรอบและเครดิตมีจำกัด การสร้างใหม่ได้จึงเป็นแผน DR หลักของระบบ (ดู D-A1)
+3. **ตรวจสิทธิ์สองชั้น** ชั้นแรกคือ API Gateway ตรวจว่า token ถูกต้องสำหรับ route ที่ต้อง login ชั้นที่สองคือ Lambda ตรวจ role และความเป็นเจ้าของข้อมูล เพราะ Learner Lab ไม่ให้แยก IAM role ต่อ function ความปลอดภัยจึงต้องอยู่ที่ระดับแอปและ DB user `coop_app` ที่สิทธิ์จำกัด (สิทธิ์ที่ขั้นรับรอง คัดกรอง และคัดเลือกต้องใช้ แก้ในโค้ดแล้วใน #296/PR #298 แต่ยังไม่มีหลักฐานว่า apply บน RDS)
+4. **ออกแบบให้สร้างใหม่ได้จาก repo** (Terraform, `schema.sql`, migration, seed) เพราะ session ของ Learner Lab หมดอายุเป็นรอบและเครดิตมีจำกัด การสร้างใหม่จึงเป็นแผน DR หลักของระบบ แต่ยังไม่มีหลักฐานว่าสร้างใหม่ได้ครบทุกขั้น (สถานะอยู่ใน D-A1)
 
 ### 1.3 ข้อจำกัดของ environment ที่กำหนดการตัดสินใจ
 
@@ -77,12 +77,13 @@ Learner Lab ใช้ `LabRole` ร่วมกัน สร้าง IAM role �
 - **เลือก:** Block Public Access + SSE-AES256 และให้ Lambda ออก presigned URL อายุ 300 วินาทีหลังตรวจสิทธิ์แล้ว
 - **เพราะ:** ไฟล์แผนสหกิจเป็นข้อมูลส่วนบุคคล ต้องไม่มีลิงก์สาธารณะที่ใช้ได้ตลอด
 - **พิจารณาแต่ไม่เลือก:** ให้ Lambda ส่งไฟล์เองใน response เพราะติดขนาด payload และเพิ่ม duration ของ Lambda
-- **Trade-off:** ลิงก์หมดอายุเร็ว และการตรวจว่าเป็น PDF จริงทำเฉพาะฝั่งหน้าเว็บ
+- **Trade-off:** ลิงก์หมดอายุเร็ว และการตรวจว่าเป็น PDF จริงทำเฉพาะฝั่งหน้าเว็บ ส่วนข้อมูลใน RDS ไม่ได้เข้ารหัสตอนจัดเก็บ (`storage_encrypted = false` ตาม tfstate จริงใน #260 §1.4) ไฟล์แนบใน S3 จึงได้รับการป้องกันมากกว่าข้อมูลในตาราง
 - **หลักฐาน:** [`attachmentRules.mjs`](../../infra/lambda/companies/attachmentRules.mjs) (`UPLOAD/DOWNLOAD_URL_TTL_SECONDS = 300`), [`deploy-attachments-bucket.sh`](../../infra/deploy-attachments-bucket.sh)
 
 **D-P3 — อาจารย์เห็นเฉพาะแผนของนักศึกษาที่ตัวเองดูแล**
 - **เลือก:** กรองด้วยตาราง `advisor_student_assignments` ที่ฝั่ง API
 - **เพราะ:** role `ADVISOR` อย่างเดียวกว้างเกินไป
+- **พิจารณาแต่ไม่เลือก:** ให้ `ADVISOR` เห็นทุกแผน เพราะอาจารย์จะเห็นข้อมูลส่วนบุคคลของนักศึกษาที่ไม่ได้ดูแล ซึ่งเกินความจำเป็นของงาน
 - **Trade-off:** ต้องดูแลข้อมูลการจับคู่อาจารย์กับนักศึกษาให้ถูก
 - **หลักฐาน:** [`reviewAccess.test.mjs`](../../infra/lambda/companies/reviewAccess.test.mjs), [`permission-matrix.md`](../permission-matrix.md)
 
@@ -93,21 +94,23 @@ Learner Lab ใช้ `LabRole` ร่วมกัน สร้าง IAM role �
 - **เพราะ:** ระบบใช้ในรายวิชา และ Multi-AZ มีค่าใช้จ่ายเกินข้อจำกัดของ Learner Lab
 - **พิจารณาแต่ไม่เลือก:** Multi-AZ, Pilot Light และ Warm Standby เพราะเกินงบและสิทธิ์ (Grill ข้อ 2 ใน #258)
 - **Trade-off:** มี downtime ระหว่างสร้างใหม่ (RTO ประมาณ 10–15 นาที เป็นค่าประมาณ ยังไม่ได้วัด) ค่าจริงใน tfstate คือ `backup_retention_period = 0` ข้อมูล seed กู้คืนได้ (RPO ≈ 0) แต่แผนและประวัติรีวิวที่ผู้ใช้สร้างหลังสร้าง DB จะหายทั้งหมด
+- **สถานะของการสร้างใหม่:** ยังไม่มีหลักฐานว่าสร้างใหม่ได้ครบทุกขั้น รอบ #226 วันที่ 30 พ.ย. 2569 บนบัญชีใหม่ `terraform apply` และ `verify:api`/`verify:roles`/`verify:scope` ผ่าน แต่ `npm run db:load` พังเพราะ syntax error ใน `load-db.sh` ซึ่งเพิ่งแก้ใน #293/PR #294 วันที่ 2 ธ.ค. 2569 และผลสร้างใหม่ตั้งแต่ศูนย์ของ #273 ยังไม่มี RTO 10–15 นาทีจึงเป็นค่าประมาณที่ยังไม่ได้พิสูจน์
 - **ข้อเสนอ (#261, ไม่ apply ตาม D-1):** ตั้ง `backup_retention_period = 1` ใน `rds.tf` จะได้ daily snapshot และ PITR (RPO ≤ 5 นาที) โดย backup storage ไม่เกิน 20 GB ที่จัดสรรไว้จึงไม่มีค่าใช้จ่ายเพิ่ม
-- **หลักฐาน:** [#260 §1.4](../evidence/v7-01/architecture-evidence-report.md), [`terraform-and-aws-checks.txt`](../evidence/v7-01/terraform-and-aws-checks.txt), [`rds.tf`](../../infra/terraform/rds.tf)
+- **หลักฐาน:** [#260 §1.4](../evidence/v7-01/architecture-evidence-report.md), [`terraform-and-aws-checks.txt`](../evidence/v7-01/terraform-and-aws-checks.txt), [`rds.tf`](../../infra/terraform/rds.tf), [`final-feedback-analysis.md`](../reviews/final-feedback-analysis.md) (F01, F03, F05), [`load-db.sh`](../../infra/load-db.sh)
 
 **D-A2 — นำเข้านักศึกษาแบบ Atomic Import**
 - **เลือก:** ทั้งไฟล์อยู่ใน transaction เดียว ถ้ามีแถวผิดให้ยกเลิกทั้งไฟล์ และให้ตรวจด้วย Dry Run ก่อน (FR10, #270)
-- **เพราะ:** แบบเดิมของ #102 commit ทีละแถว ไฟล์ที่ผิดบางแถวทำให้ข้อมูลเข้าไปครึ่งเดียว
+- **เพราะ:** ไฟล์ที่ผิดบางแถวต้องไม่ทำให้ข้อมูลเข้าไปครึ่งเดียว
+- **พิจารณาแต่ไม่เลือก:** commit ทีละแถวแบบ #102 เพราะเมื่อมีแถวผิด แถวก่อนหน้าจะถูกบันทึกไปแล้ว ต้องตามลบเองและข้อมูลเดิมเสี่ยงเสีย
 - **Trade-off:** แถวที่ถูกต้องต้องรอจนแก้แถวที่ผิดครบ
-- **หลักฐาน:** [`import-update.mjs`](../../infra/migrate/source/student-import/import-update.mjs), [`import-update.test.mjs`](../../infra/migrate/source/student-import/import-update.test.mjs), [`270-07-new-data-real-import.json`](../evidence/270-07-new-data-real-import.json)
+- **หลักฐาน:** [`import-students-grades.ts`](../../infra/migrate/source/student-import/import-students-grades.ts) (บรรทัด 454–501: `BEGIN` … `COMMIT` ของทั้งไฟล์), [`270-00-test-evidence.txt`](../evidence/270-00-test-evidence.txt) (`Bad-row atomicity: PASS`), [`270-03-bad-row.json`](../evidence/270-03-bad-row.json)
 
 ### 2.4 Scalability
 
 **D-Sc1 — ไม่ใช้ RDS Proxy ให้ Lambda ต่อ RDS ตรงด้วย pool ขนาดเล็ก**
 - **เลือก:** ตัด RDS Proxy ที่ V2 ใช้ออกใน V3 ให้ Lambda ต่อ RDS ตรงด้วย `pg.Pool` ต่อ execution context
 - **เพราะ:** ลดความซับซ้อน ปัญหา timeout และข้อจำกัดสิทธิ์ IAM ใน Learner Lab และ Proxy ทำให้ต้องรอราว 5 นาทีทุกครั้งที่ apply โดยไม่ได้ประโยชน์ที่ traffic ระดับนี้
-- **พิจารณาแต่ไม่เลือก:** RDS Proxy (CS361 Module06 หน้า 15)
+- **พิจารณาแต่ไม่เลือก:** RDS Proxy (CS361 Module06 หน้า 18 และ 24–26 ส่วนปัญหา Too many connections อยู่หน้า 15)
 - **Trade-off:** ต้องคุมจำนวน connection เอง ตามสูตร CS361 Module10 หน้า 27 กับ `max_connections` จากสูตรของ RDS (112 สำหรับ 1 GiB เป็นเพดานบน ค่าจริงต่ำกว่านี้) และ `MAX_CONNECTIONS = 5` ต่อ context ได้เพดาน ⌊(112 − 12) × 0.8 ÷ 5⌋ = **16 contexts** ยังไม่ได้วัด `max_connections` สด เพราะไม่ได้เปิด RDS ค้างไว้เพื่อประหยัดเครดิต
 - **ข้อเสนอ (#261, ไม่ apply ตาม D-1):** ลด `MAX_CONNECTIONS` เหลือ 2 เพราะ 1 context รันทีละ 1 invocation จะได้เพดาน ⌊(112 − 12) × 0.8 ÷ 2⌋ = **40 contexts** และตั้ง `reserved_concurrent_executions` เมื่อโควตาของบัญชีพอ (Learner Lab มักบังคับให้เหลือ unreserved ≥ 10)
 - **หลักฐาน:** [`db.mjs`](../../infra/lambda/companies/db.mjs), [#260 §1.3](../evidence/v7-01/architecture-evidence-report.md)
@@ -133,7 +136,7 @@ Learner Lab ใช้ `LabRole` ร่วมกัน สร้าง IAM role �
 
 **D-C1 — RDS instance เล็กสุดที่ใช้ได้ และไม่มี NAT Gateway**
 - **เลือก:** RDS `db.t4g.micro` instance เดียว และใช้ S3 gateway endpoint แทน NAT Gateway
-- **เพราะ:** เครดิต Learner Lab มีจำกัดจริง และ NAT Gateway คิดค่าใช้จ่ายรายชั่วโมงสูงกว่าค่า RDS `db.t4g.micro` เสียอีก
+- **เพราะ:** เครดิต Learner Lab มีจำกัดจริง และ NAT Gateway คิดค่าใช้จ่ายรายชั่วโมงตลอดเวลาที่เปิดไว้ ทั้งที่ Lambda ต้องคุยกับ S3 อย่างเดียว ซึ่ง S3 gateway endpoint ทำได้โดยไม่มีค่าใช้จ่าย
 - **พิจารณาแต่ไม่เลือก:** Multi-AZ และ CloudFront เพราะเกินงบหรือเกินสิทธิ์ของ Learner Lab (Grill ข้อ 2 ใน #258)
 - **ผลจาก V6:** ที่ 100,000 การเปิดหน้า ค่า API Gateway ลดจาก 0.20 เหลือ 0.10 USD และค่า Lambda request ลดจาก 0.04 เหลือ 0.02 USD ส่วน RDS เป็นค่าคงที่ ไม่ลดตาม request
 - **Trade-off:** RDS เป็นค่าใช้จ่ายคงที่แม้ไม่มีคนใช้ ไม่มี standby และ Lambda ออกอินเทอร์เน็ตไม่ได้
@@ -147,9 +150,10 @@ Learner Lab ใช้ `LabRole` ร่วมกัน สร้าง IAM role �
 |---|---|---|---|---|
 | RDS `publicly_accessible = true` | เปิดอยู่ | นักพัฒนาต้องใช้ `psql` โหลด schema และ seed จากเครื่องตัวเอง | SG รับ 5432 เฉพาะ SG ของ Lambda และ `my_ip_cidr` ข้อเสนอ #261 บังคับ `/32` | [#260 §1.2](../evidence/v7-01/architecture-evidence-report.md), D-S2 |
 | เว็บไม่มี HTTPS | ข้อจำกัด | Learner Lab ใช้ CloudFront ไม่ได้ | API เป็น HTTPS ข้อมูลส่วนบุคคลและ token วิ่งผ่าน API ไม่ใช่ผ่าน S3 website | [`s3_web.tf`](../../infra/terraform/s3_web.tf) |
-| ทุก function ใช้ `LabRole` | ข้อจำกัด | Learner Lab สร้าง IAM role ไม่ได้ จึงขัดหลัก least privilege ระดับ IAM (Module03 หน้า 5) | ตรวจสิทธิ์ซ้ำใน Lambda (D-S1) และใช้ DB user `coop_app` ที่สิทธิ์จำกัด | [`lambda.tf`](../../infra/terraform/lambda.tf), [`V5-01-infra-audit.md`](../overview/V5-01-infra-audit.md) |
-| RDS single-AZ | ตั้งใจ | Multi-AZ เกินงบของ Learner Lab | สร้างใหม่ได้จาก repo (D-A1) ข้อเสนอ #261 เปิด backup 1 วันเพื่อได้ PITR | [#260 §1.4](../evidence/v7-01/architecture-evidence-report.md) |
+| ทุก function ใช้ `LabRole` | ข้อจำกัด | Learner Lab สร้าง IAM role ไม่ได้ จึงขัดหลัก least privilege ระดับ IAM (Module03 หน้า 5) | ตรวจสิทธิ์ซ้ำใน Lambda (D-S1) และใช้ DB user `coop_app` ที่สิทธิ์จำกัด (#296 แก้สิทธิ์ในโค้ดแล้วใน PR #298 ยังไม่มีหลักฐานว่า apply บน RDS) | [`lambda.tf`](../../infra/terraform/lambda.tf), [`V5-01-infra-audit.md`](../overview/V5-01-infra-audit.md) |
+| RDS single-AZ และไม่เข้ารหัส | ตั้งใจ | Multi-AZ เกินงบของ Learner Lab และ `storage_encrypted` ไม่ได้ตั้งจึงเป็น `false` | ออกแบบให้สร้างใหม่จาก repo (D-A1 ยังไม่มีหลักฐานสร้างใหม่ครบ) ข้อเสนอ #261 เปิด backup 1 วันเพื่อได้ PITR | [#260 §1.4](../evidence/v7-01/architecture-evidence-report.md) |
 | ไม่มี RDS Proxy | ตั้งใจ | ลดความซับซ้อนและเวลา apply ที่ traffic ระดับนี้ | pool ต่อ context เพดาน 16 contexts ข้อเสนอ #261 ลด pool เหลือ 2 ได้เพดาน 40 | [#260 §1.3](../evidence/v7-01/architecture-evidence-report.md), D-Sc1 |
+| `lambda.tf` บน main | แก้แล้วใน `599e48c` (#223) | `terraform validate` บน `main` ผ่าน | — | [#260 §1.1](../evidence/v7-01/architecture-evidence-report.md), [`terraform-and-aws-checks.txt`](../evidence/v7-01/terraform-and-aws-checks.txt) |
 
 ## 4. ข้อเสนอจาก #261 (ไม่ apply บนระบบที่ส่ง)
 
@@ -163,7 +167,7 @@ Learner Lab ใช้ `LabRole` ร่วมกัน สร้าง IAM role �
 
 ## 5. การตรวจความสอดคล้องกับ V7-overview
 
-- ทุก decision ตรงกับ Decision ใน V7-overview §4.1–4.6 และเพิ่มหลักฐานจาก #260 กับงานที่ merge หลังเขียน V7-overview (#266, #269, #270 และผล V6-04)
-- จุดชี้แจงในหัวข้อ 3 ตรงกับ V7-overview §4.7 ทั้ง 5 ข้อ
+- Decision ด้าน Security, Privacy, Availability, Scalability และ Cost ตรงกับ V7-overview §4.1–4.4 และ §4.6 Decision ของ §4.5 (ตัวเลข Dashboard คำนวณสดทุกครั้งที่เปิดหน้า) ย้ายมาเป็น D-Sc2 ส่วนด้าน Performance ใช้ผล V6 (D-Pf1) แทน เพราะมีผลวัดจริง และเพิ่มหลักฐานจาก #260 กับงานที่ merge หลังเขียน V7-overview (#266, #269, #270 และผล V6-04)
+- จุดชี้แจงในหัวข้อ 3 ตรงกับ V7-overview §4.7 ครบ 6 แถว (รวมแถว `lambda.tf`) และเพิ่มเรื่อง `storage_encrypted` ในแถว single-AZ
 - สถานะ #261 ตรงกับ V7-overview §2 และ §6.1 คือเป็นข้อเสนอ ไม่ apply
 - ส่วนที่ V7-overview §4.4–4.5 อ้างผลวัดของ #267 ใช้ไม่ได้แล้ว เพราะ #267 ถูกตัดเป็นข้อจำกัดใน D-1 รายงานนี้จึงอ้างแค่ #266 และผล V6
