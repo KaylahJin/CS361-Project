@@ -1,0 +1,147 @@
+# Final-02-1 Sanitized Deployment and Script Log
+
+Date recorded: 2026-12-02 (UTC+7)
+Repository commit recorded for the rebuild: `467779459dbee33cac272040fb1d8b6b1921ea30`
+Environment: AWS Learner Lab, `us-east-1`, stack prefix `g900-04`
+
+## Log provenance
+
+Redacted copies of the user-provided raw Terraform plan and apply output are
+preserved in [`terraform-plan-redacted.txt`](./terraform-plan-redacted.txt) and
+[`terraform-apply-redacted.txt`](./terraform-apply-redacted.txt). AWS account
+numbers, ARNs, resource identifiers, endpoints, Cognito IDs, and sensitive
+field values are masked. The supplied snapshots do not include the original
+command lines or exact timestamps.
+
+A separate fresh no-change Terraform plan/apply was also run and its redacted
+result is captured later in this file. No passwords, Cognito `sub` values, or
+cloud credentials are included.
+
+## Terraform
+
+| Operation | Result |
+|---|---|
+| `terraform validate` | PASS — configuration valid |
+| Initial Terraform plan | PASS — 41 to add, 0 to change, 0 to destroy; see redacted raw output |
+| Initial Terraform apply | PASS — 41 added, 0 changed, 0 destroyed; see redacted raw output |
+
+## Database, seed, and deployment scripts
+
+| Operation | Result |
+|---|---|
+| Database schema and base seed | PASS |
+| V3 and V7 database migrations | PASS |
+| Ownership-guarded `coop-seed.sql` | PASS — synthetic students S01–S05 loaded for IDs `6900000001`–`6900000005` |
+| `npm run db:seed-users` | PASS — approved role mappings upserted; all five Student IDs mapped to their corresponding Cognito test accounts |
+| Frontend build | PASS |
+| Unit tests | PASS — 68 test files, 1171 tests |
+| Attachments bucket deployment | PASS — private configuration applied |
+| Web deployment | PASS — website index returned HTTP 200 |
+| API deployment smoke check | PASS — `GET /companies` returned HTTP 200 |
+
+The exact shell transcript for the earlier database load, migration, seed, and
+application deployment invocations was not retained; those results above are
+summarized from the existing rebuild evidence. The Terraform plan/apply output
+is preserved in the linked redacted files.
+
+## API verification script transcript excerpt
+
+Command: `npm run verify:api`
+
+Run time: 2026-12-02 21:07:09–21:07:21 (UTC+7)
+Exit code: `0`
+
+```text
+> npm run verify:api
+API: <redacted>
+RDS: <redacted>
+
+[1] GET BY ID
+    GET /companies/C112 -> HTTP 200
+    <company response body redacted>
+
+[2] API vs RDS
+    company_id     | C112                              | C112                              | OK
+    name           | <redacted>                        | <redacted>                        | OK
+    short_name     | CRG                               | CRG                               | OK
+    province       | กรุงเทพมหานคร                     | กรุงเทพมหานคร                     | OK
+    location       | <redacted>                        | <redacted>                        | OK
+    description    |                                   |                                   | OK
+    logo_filename  | crg.png                           | crg.png                           | OK
+    url            | https://www.crg.co.th/            | https://www.crg.co.th/            | OK
+
+[3] NOT FOUND
+    unknown id   GET /companies/C999999 -> HTTP 404 {"error":"Company not found"}
+    blank id     GET /companies/%20     -> HTTP 400 {"error":"companyId is required"}
+    no match     GET /companies?search=... -> HTTP 200 []
+
+[4] LIST COUNT vs RDS
+    GET /companies -> 103 rows | SELECT count(*) -> 103 | OK
+
+ALL CHECKS PASSED
+SCRIPT_EXIT_CODE=0
+```
+
+## Known incomplete verification
+
+`npm run verify:roles` remains PARTIAL: 8 plan checks expect demo coop plan
+IDs 1 and 2, which do not exist in this database. The complete plan permission
+matrix and plan workflows are therefore not claimed as passed.
+
+## Initial Terraform capture attempt
+
+Command: `terraform -chdir=infra/terraform plan -no-color`
+
+Result: BLOCKED before a plan was produced because the AWS session lacked
+read access to API Gateway, Cognito, VPC, and IAM resources. `terraform apply`
+was not run during that attempt.
+
+## Fresh no-change Terraform apply transcript
+
+The saved plan was inspected and confirmed to have no changes before applying
+that exact plan. The temporary plan file was removed after the apply.
+
+Run times (UTC+7):
+
+- Plan: 2026-12-02 21:05:21
+- Apply: 2026-12-02 21:05:56–21:06:10
+
+```text
+> terraform -chdir=infra/terraform plan -no-color -out=<temporary saved plan>
+No changes. Your infrastructure matches the configuration.
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+> terraform -chdir=infra/terraform show -no-color <temporary saved plan>
+No changes. Your infrastructure matches the configuration.
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+> terraform -chdir=infra/terraform apply -no-color <temporary saved plan>
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+api_url = <redacted>
+attachments_bucket_name = <redacted>
+aws_region = <redacted>
+cognito_issuer = <redacted>
+cognito_user_pool_client_id = <redacted>
+cognito_user_pool_id = <redacted>
+cors_allow_origin = <redacted>
+db_name = <redacted>
+db_username = <redacted>
+lambda_function_name = <redacted>
+rds_endpoint = <redacted>
+web_bucket_name = <redacted>
+web_url = <redacted>
+```
+
+Exit code: `0`. No infrastructure changes were applied.
+
+The original database load, migration, seed, and application deployment-script
+stdout was not retained. Their recorded outcomes above remain summaries, not
+raw logs.
+
+The initial apply output includes a warning that the Cognito user-pool client
+was not found during refresh and was removed from Terraform state, which may
+trigger recreation. The apply completed successfully with 41 resources added.

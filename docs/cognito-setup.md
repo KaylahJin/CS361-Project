@@ -65,14 +65,16 @@ First, retrieve the User Pool ID:
 POOL_ID=$(terraform -chdir=infra/terraform output -raw cognito_user_pool_id)
 ```
 
-Create the four administrator-approved test accounts:
+Create the administrator-approved test accounts:
 
 | Email | Intended application role |
 |---|---|
-| `student1@example.com` | STUDENT |
+| `student1@example.com` through `student5@example.com` | STUDENT |
 | `advisor1@example.com` | ADVISOR |
 | `staff1@example.com` | STAFF |
 | `admin1@example.com` | ADMIN |
+| `committee1@example.com` | COMMITTEE (optional) |
+| `nobody1@example.com` | unmapped auth test |
 
 Create each account using:
 
@@ -86,11 +88,12 @@ aws cognito-idp admin-create-user \
     Name=email_verified,Value=true
 ```
 
-Repeat the command for the other accounts, replacing the username and email accordingly.
+Repeat the command for every account, replacing the username and email accordingly.
+Create `student2@example.com` through `student5@example.com` as separate users.
 
 If an account already exists, do not create it again.
 
-Set a permanent password for each account:
+Set a permanent password for each newly created account:
 
 ```bash
 read -rs -p "Enter a password: " USER_PASSWORD
@@ -105,7 +108,8 @@ aws cognito-idp admin-set-user-password \
 unset USER_PASSWORD
 ```
 
-Repeat for each account using a different password.
+Repeat for each newly created account using a different password. Do not reset
+a password for an existing account unless a reset is intended and approved.
 
 Passwords must satisfy the policy defined in `infra/terraform/cognito.tf`:
 
@@ -117,7 +121,21 @@ Passwords must satisfy the policy defined in `infra/terraform/cognito.tf`:
 
 The permanent password avoids the `NEW_PASSWORD_REQUIRED` challenge, which the current frontend login flow does not implement.
 
-Also create `nobody1@example.com` as an additional test account. Give it a distinct password, but do not assign it an application role or insert it into `app_users`. This account is used by `npm run verify:auth` to test that a valid Cognito identity without an application mapping receives HTTP 403.
+Give `nobody1@example.com` a distinct password, but do not assign it an
+application role or insert it into `app_users`. This account is used by
+`npm run verify:auth` to test that a valid Cognito identity without an
+application mapping receives HTTP 403.
+
+The five student accounts are mapped to the synthetic students created by
+[`infra/migrate/source/coop-seed/coop-seed.sql`](../infra/migrate/source/coop-seed/coop-seed.sql):
+
+| Cognito account | `students.student_id` |
+|---|---:|
+| `student1@example.com` | `6900000001` |
+| `student2@example.com` | `6900000002` |
+| `student3@example.com` | `6900000003` |
+| `student4@example.com` | `6900000004` |
+| `student5@example.com` | `6900000005` |
 
 ### 3. Map Cognito identities to application roles
 
@@ -137,14 +155,27 @@ aws cognito-idp admin-get-user \
 
 Repeat for each approved account.
 
-Set the approved identities in the same shell used to run the database seed script:
+Set the approved identities in the same shell used to run the database seed script.
+The student subject list and student ID list must have the same ordering:
 
 ```bash
-export COOP_APPROVED_STUDENT_SUB='<student-cognito-sub>'
+get_sub() {
+  aws cognito-idp admin-get-user \
+    --user-pool-id "$POOL_ID" \
+    --username "$1" \
+    --query 'UserAttributes[?Name==`sub`].Value | [0]' \
+    --output text
+}
+
+export COOP_APPROVED_STUDENT_SUBS="$(get_sub student1@example.com),$(get_sub student2@example.com),$(get_sub student3@example.com),$(get_sub student4@example.com),$(get_sub student5@example.com)"
+export SEED_STUDENT_IDS="6900000001,6900000002,6900000003,6900000004,6900000005"
 export COOP_APPROVED_ADVISOR_SUB='<advisor-cognito-sub>'
 export COOP_APPROVED_STAFF_SUB='<staff-cognito-sub>'
 export COOP_APPROVED_ADMIN_SUB='<admin-cognito-sub>'
 ```
+
+`infra/seed-app-users.sh` also accepts the legacy single-account pair
+`COOP_APPROVED_STUDENT_SUB` and `SEED_STUDENT_ID`.
 
 If the COMMITTEE role is required, optionally configure:
 
@@ -155,11 +186,29 @@ export COOP_APPROVED_COMMITTEE_SUB='<committee-cognito-sub>'
 
 Only configure this variable when a corresponding administrator-approved COMMITTEE account exists.
 
-Before seeding, ensure the database schema and V3 migrations have been applied:
+Before seeding, ensure the database schema and migrations have been applied.
+Skip user seeding during database load; run the ownership-guarded demo student
+seeds before mapping the Cognito identities:
 
 ```bash
-npm run db:load
+TF_DIR=infra/terraform
+export PGHOST="$(terraform -chdir="$TF_DIR" output -raw rds_endpoint)"
+export PGDATABASE="$(terraform -chdir="$TF_DIR" output -raw db_name)"
+export PGUSER="$(terraform -chdir="$TF_DIR" output -raw db_username)"
+read -r -s -p "DB password: " PGPASSWORD; printf '\n'; export PGPASSWORD
+
+npm run db:load -- --no-seed-users
 npm run db:migrate-v3
+npm run db:migrate-v7
+```
+
+Before running `db:seed-users`, create the ownership tables and demo students:
+
+```bash
+psql -h "$PGHOST" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 \
+  -f infra/migrate/source/coop-seed/seed-ownership.sql
+psql -h "$PGHOST" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 \
+  -f infra/migrate/source/coop-seed/coop-seed.sql
 ```
 
 Then run:
@@ -169,11 +218,17 @@ npm run db:seed-users
 ```
 
 The script validates the approved Cognito identities against the configured User Pool before updating `app_users`.
+After seeding and verification, clear the database password from the shell:
+
+```bash
+unset PGPASSWORD
+```
 
 Important:
 - Roles are assigned using explicitly approved Cognito `sub` values, not email addresses.
 - The approved `sub` values must be distinct.
-- The STUDENT account is linked to the configured student record.
+- Each STUDENT account is linked to its configured student record; pair
+  `COOP_APPROVED_STUDENT_SUBS` and `SEED_STUDENT_IDS` in the same order.
 - Accounts without an approved mapping remain unauthorized.
 - After recreating the User Pool or an account, verify the new `sub` values and update the approved environment variables before running the seed script again.
 

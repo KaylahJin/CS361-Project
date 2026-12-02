@@ -1,0 +1,941 @@
+﻿# Redacted raw terminal output: Terraform apply
+# Source snapshot: terminal-output-a068s.txt
+# Recorded 2026-12-02 (UTC+7); original output sequence retained.
+# Secrets and account/resource identifiers redacted.
+
+data.archive_file.lambda: Reading...
+data.aws_iam_role.lab_role: Reading...
+data.aws_vpc.default: Reading...
+data.aws_caller_identity.current: Reading...
+aws_cognito_user_pool.app: Refreshing state... [id=<COGNITO_POOL_ID_REDACTED>]
+data.archive_file.lambda: Read complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+data.aws_caller_identity.current: Read complete after 1s [id=<AWS_ACCOUNT_ID_REDACTED>]
+aws_apigatewayv2_api.companies: Refreshing state... [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_cognito_user_pool_client.spa: Refreshing state... [id=<AWS_RESOURCE_ID_REDACTED>]
+data.aws_iam_role.lab_role: Read complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_stage.default: Refreshing state... [id=$default]
+aws_apigatewayv2_authorizer.cognito_jwt: Refreshing state... [id=<AWS_RESOURCE_ID_REDACTED>]
+data.aws_vpc.default: Read complete after 4s [id=<AWS_RESOURCE_ID_REDACTED>]
+data.aws_subnets.default: Reading...
+data.aws_route_tables.default: Reading...
+data.aws_route_tables.default: Read complete after 0s [id=<AWS_RESOURCE_ID_REDACTED>]
+data.aws_subnets.default: Read complete after 0s [id=<AWS_RESOURCE_ID_REDACTED>]
+
+Note: Objects have changed outside of Terraform
+
+Terraform detected the following changes made outside of Terraform since the
+last "terraform apply" which may have affected this plan:
+
+  # aws_apigatewayv2_api.companies has been deleted
+  - resource "aws_apigatewayv2_api" "companies" {
+      - api_endpoint                 = "<API_URL_REDACTED>" -> null
+      - execution_arn                = "<AWS_ARN_REDACTED>" -> null
+      - id                           = "sqr2c86sl6" -> null
+        name                         = "sawita-companies-api"
+        # (9 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # aws_apigatewayv2_authorizer.cognito_jwt has been deleted
+  - resource "aws_apigatewayv2_authorizer" "cognito_jwt" {
+      - id                                = "53wubd" -> null
+        name                              = "sawita-cognito-jwt"
+        # (8 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # aws_cognito_user_pool.app has been deleted
+  - resource "aws_cognito_user_pool" "app" {
+      - id                         = "<COGNITO_POOL_ID_REDACTED>" -> null
+        name                       = "sawita-users"
+        # (17 unchanged attributes hidden)
+
+        # (6 unchanged blocks hidden)
+    }
+
+  # aws_cognito_user_pool_client.spa has been deleted
+  - resource "aws_cognito_user_pool_client" "spa" {
+      - id                                            = "1m3dlris5c2sl0v2bjrkoiu2ir" -> null
+        name                                          = "sawita-spa-client"
+        # (20 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+
+Unless you have made equivalent changes to your configuration, or ignored the
+relevant attributes using ignore_changes, the following plan may include
+actions to undo or respond to these changes.
+
+โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_apigatewayv2_api.companies will be created
+  + resource "aws_apigatewayv2_api" "companies" {
+      + api_endpoint                 = (known after apply)
+      + api_key_selection_expression = "$request.header.x-api-key"
+      + arn                          = (known after apply)
+      + execution_arn                = (known after apply)
+      + id                           = (known after apply)
+      + ip_address_type              = (known after apply)
+      + name                         = "g900-04-companies-api"
+      + protocol_type                = "HTTP"
+      + route_selection_expression   = "$request.method $request.path"
+      + tags_all                     = (known after apply)
+
+      + cors_configuration {
+          + allow_headers = [
+              + "authorization",
+              + "content-type",
+            ]
+          + allow_methods = [
+              + "DELETE",
+              + "GET",
+              + "OPTIONS",
+              + "PATCH",
+              + "POST",
+            ]
+          + allow_origins = [
+              + "<WEB_URL_REDACTED>",
+              + "http://localhost:5173",
+            ]
+        }
+    }
+
+  # aws_apigatewayv2_authorizer.cognito_jwt will be created
+  + resource "aws_apigatewayv2_authorizer" "cognito_jwt" {
+      + api_id                           = (known after apply)
+      + authorizer_result_ttl_in_seconds = (known after apply)
+      + authorizer_type                  = "JWT"
+      + id                               = (known after apply)
+      + identity_sources                 = [
+          + "$request.header.Authorization",
+        ]
+      + name                             = "g900-04-cognito-jwt"
+
+      + jwt_configuration {
+          + audience = (known after apply)
+          + issuer   = (known after apply)
+        }
+    }
+
+  # aws_apigatewayv2_integration.lambda will be created
+  + resource "aws_apigatewayv2_integration" "lambda" {
+      + api_id                                    = (known after apply)
+      + connection_type                           = "INTERNET"
+      + id                                        = (known after apply)
+      + integration_response_selection_expression = (known after apply)
+      + integration_type                          = "AWS_PROXY"
+      + integration_uri                           = (known after apply)
+      + payload_format_version                    = "2.0"
+      + timeout_milliseconds                      = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.confirm_attachment will be created
+  + resource "aws_apigatewayv2_route" "confirm_attachment" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "POST /coop-plans/{planId}/attachments"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.create_coop_plan will be created
+  + resource "aws_apigatewayv2_route" "create_coop_plan" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "POST /coop-plans"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.delete_attachment will be created
+  + resource "aws_apigatewayv2_route" "delete_attachment" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "DELETE /coop-plans/{planId}/attachments/{attachmentId}"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.download_attachment_url will be created
+  + resource "aws_apigatewayv2_route" "download_attachment_url" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "GET /coop-plans/{planId}/attachments/{attachmentId}/download-url"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.endorse_coop_plan will be created
+  + resource "aws_apigatewayv2_route" "endorse_coop_plan" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "POST /coop-plans/{planId}/endorse"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.export_coop_plans will be created
+  + resource "aws_apigatewayv2_route" "export_coop_plans" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "GET /coop-plans/export"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.get_company will be created
+  + resource "aws_apigatewayv2_route" "get_company" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "NONE"
+      + id                 = (known after apply)
+      + route_key          = "GET /companies/{companyId}"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.get_coop_plan will be created
+  + resource "aws_apigatewayv2_route" "get_coop_plan" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "GET /coop-plans/{planId}"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.get_dashboard_summary will be created
+  + resource "aws_apigatewayv2_route" "get_dashboard_summary" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "GET /coop-plans/dashboard"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.get_me will be created
+  + resource "aws_apigatewayv2_route" "get_me" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "GET /me"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.get_plan_eligibility will be created
+  + resource "aws_apigatewayv2_route" "get_plan_eligibility" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "GET /coop-plans/{planId}/eligibility"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.get_position will be created
+  + resource "aws_apigatewayv2_route" "get_position" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "NONE"
+      + id                 = (known after apply)
+      + route_key          = "GET /positions/{positionId}"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.get_student will be created
+  + resource "aws_apigatewayv2_route" "get_student" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "GET /students/{studentId}"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.list_attachments will be created
+  + resource "aws_apigatewayv2_route" "list_attachments" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "GET /coop-plans/{planId}/attachments"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.list_companies will be created
+  + resource "aws_apigatewayv2_route" "list_companies" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "NONE"
+      + id                 = (known after apply)
+      + route_key          = "GET /companies"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.list_coop_info will be created
+  + resource "aws_apigatewayv2_route" "list_coop_info" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "NONE"
+      + id                 = (known after apply)
+      + route_key          = "GET /coop-info"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.list_coop_plans will be created
+  + resource "aws_apigatewayv2_route" "list_coop_plans" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "GET /coop-plans"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.list_periods will be created
+  + resource "aws_apigatewayv2_route" "list_periods" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "NONE"
+      + id                 = (known after apply)
+      + route_key          = "GET /periods"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.list_positions will be created
+  + resource "aws_apigatewayv2_route" "list_positions" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "NONE"
+      + id                 = (known after apply)
+      + route_key          = "GET /positions"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.list_students will be created
+  + resource "aws_apigatewayv2_route" "list_students" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "GET /students"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.request_attachment_upload will be created
+  + resource "aws_apigatewayv2_route" "request_attachment_upload" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "POST /coop-plans/{planId}/attachments/upload-url"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.screen_coop_plan will be created
+  + resource "aws_apigatewayv2_route" "screen_coop_plan" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "POST /coop-plans/{planId}/screen"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.select_coop_plan will be created
+  + resource "aws_apigatewayv2_route" "select_coop_plan" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "POST /coop-plans/{planId}/select"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.submit_coop_plan will be created
+  + resource "aws_apigatewayv2_route" "submit_coop_plan" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "POST /coop-plans/{planId}/submit"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_route.update_coop_plan will be created
+  + resource "aws_apigatewayv2_route" "update_coop_plan" {
+      + api_id             = (known after apply)
+      + api_key_required   = false
+      + authorization_type = "JWT"
+      + authorizer_id      = (known after apply)
+      + id                 = (known after apply)
+      + route_key          = "PATCH /coop-plans/{planId}"
+      + target             = (known after apply)
+    }
+
+  # aws_apigatewayv2_stage.default will be created
+  + resource "aws_apigatewayv2_stage" "default" {
+      + api_id        = (known after apply)
+      + arn           = (known after apply)
+      + auto_deploy   = true
+      + deployment_id = (known after apply)
+      + execution_arn = (known after apply)
+      + id            = (known after apply)
+      + invoke_url    = (known after apply)
+      + name          = "$default"
+      + tags_all      = (known after apply)
+    }
+
+  # aws_cognito_user_pool.app will be created
+  + resource "aws_cognito_user_pool" "app" {
+      + arn                        = (known after apply)
+      + auto_verified_attributes   = [
+          + "email",
+        ]
+      + creation_date              = (known after apply)
+      + custom_domain              = (known after apply)
+      + deletion_protection        = "INACTIVE"
+      + domain                     = (known after apply)
+      + email_verification_message = (known after apply)
+      + email_verification_subject = (known after apply)
+      + endpoint                   = (known after apply)
+      + estimated_number_of_users  = (known after apply)
+      + id                         = (known after apply)
+      + last_modified_date         = (known after apply)
+      + mfa_configuration          = "OFF"
+      + name                       = "g900-04-users"
+      + sms_verification_message   = (known after apply)
+      + tags_all                   = (known after apply)
+      + user_pool_tier             = (known after apply)
+      + username_attributes        = [
+          + "email",
+        ]
+
+      + account_recovery_setting {
+          + recovery_mechanism {
+              + name     = "verified_email"
+              + priority = 1
+            }
+        }
+
+      + admin_create_user_config {
+          + allow_admin_create_user_only = true
+        }
+
+      + password_policy {
+          + minimum_length                   = 12
+          + require_lowercase                = true
+          + require_numbers                  = true
+          + require_symbols                  = true
+          + require_uppercase                = true
+          + temporary_password_validity_days = 7
+        }
+
+      + sign_in_policy (known after apply)
+
+      + sms_configuration (known after apply)
+
+      + username_configuration (known after apply)
+
+      + verification_message_template (known after apply)
+    }
+
+  # aws_cognito_user_pool_client.spa will be created
+  + resource "aws_cognito_user_pool_client" "spa" {
+      + access_token_validity                         = 60
+      + allowed_oauth_flows                           = (known after apply)
+      + allowed_oauth_flows_user_pool_client          = (known after apply)
+      + allowed_oauth_scopes                          = (known after apply)
+      + auth_session_validity                         = (known after apply)
+      + callback_urls                                 = (known after apply)
+      + client_secret                                 = <REDACTED>
+      + default_redirect_uri                          = (known after apply)
+      + enable_propagate_additional_user_context_data = (known after apply)
+      + enable_token_revocation                       = (known after apply)
+      + explicit_auth_flows                           = [
+          + "ALLOW_REFRESH_TOKEN_AUTH",
+          + "ALLOW_USER_SRP_AUTH",
+        ]
+      + generate_secret                               = false
+      + id                                            = (known after apply)
+      + id_token_validity                             = 60
+      + logout_urls                                   = (known after apply)
+      + name                                          = "g900-04-spa-client"
+      + prevent_user_existence_errors                 = (known after apply)
+      + read_attributes                               = (known after apply)
+      + refresh_token_validity                        = 30
+      + supported_identity_providers                  = (known after apply)
+      + user_pool_id                                  = (known after apply)
+      + write_attributes                              = (known after apply)
+
+      + token_validity_units {
+          + access_token  = "minutes"
+          + id_token      = "minutes"
+          + refresh_token = "days"
+        }
+    }
+
+  # aws_db_instance.coop_db will be created
+  + resource "aws_db_instance" "coop_db" {
+      + address                               = (known after apply)
+      + allocated_storage                     = 20
+      + apply_immediately                     = false
+      + arn                                   = (known after apply)
+      + auto_minor_version_upgrade            = true
+      + availability_zone                     = (known after apply)
+      + backup_retention_period               = (known after apply)
+      + backup_target                         = (known after apply)
+      + backup_window                         = (known after apply)
+      + ca_cert_identifier                    = (known after apply)
+      + character_set_name                    = (known after apply)
+      + copy_tags_to_snapshot                 = false
+      + database_insights_mode                = (known after apply)
+      + db_name                               = "coop_db"
+      + db_subnet_group_name                  = (known after apply)
+      + dedicated_log_volume                  = false
+      + delete_automated_backups              = true
+      + domain_fqdn                           = (known after apply)
+      + endpoint                              = (known after apply)
+      + engine                                = "postgres"
+      + engine_lifecycle_support              = (known after apply)
+      + engine_version                        = "16.15"
+      + engine_version_actual                 = (known after apply)
+      + hosted_zone_id                        = (known after apply)
+      + id                                    = (known after apply)
+      + identifier                            = "g900-04-coop-<AWS_RESOURCE_ID_REDACTED>"
+      + identifier_prefix                     = (known after apply)
+      + instance_class                        = "db.t4g.micro"
+      + iops                                  = (known after apply)
+      + kms_key_id                            = (known after apply)
+      + latest_restorable_time                = (known after apply)
+      + license_model                         = (known after apply)
+      + listener_endpoint                     = (known after apply)
+      + maintenance_window                    = (known after apply)
+      + master_user_secret                    = <REDACTED>
+      + master_user_secret_kms_key_id         = (known after apply)
+      + monitoring_interval                   = 0
+      + monitoring_role_arn                   = (known after apply)
+      + multi_az                              = (known after apply)
+      + nchar_character_set_name              = (known after apply)
+      + network_type                          = (known after apply)
+      + option_group_name                     = (known after apply)
+      + parameter_group_name                  = (known after apply)
+      + password                              = <REDACTED>
+      + password_wo                           = <REDACTED>
+      + performance_insights_enabled          = false
+      + performance_insights_kms_key_id       = (known after apply)
+      + performance_insights_retention_period = (known after apply)
+      + port                                  = (known after apply)
+      + publicly_accessible                   = true
+      + replica_mode                          = (known after apply)
+      + replicas                              = (known after apply)
+      + resource_id                           = (known after apply)
+      + skip_final_snapshot                   = true
+      + snapshot_identifier                   = (known after apply)
+      + status                                = (known after apply)
+      + storage_throughput                    = (known after apply)
+      + storage_type                          = "gp3"
+      + tags                                  = {
+          + "Project" = "cs361-companies"
+        }
+      + tags_all                              = {
+          + "Project" = "cs361-companies"
+        }
+      + timezone                              = (known after apply)
+      + username                              = "postgres"
+      + vpc_security_group_ids                = (known after apply)
+    }
+
+  # aws_lambda_function.companies will be created
+  + resource "aws_lambda_function" "companies" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/function.zip"
+      + function_name                  = "g900-04-companies-lambda"
+      + handler                        = "index.handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + reserved_concurrent_executions = -1
+      + role                           = "<AWS_ARN_REDACTED>"
+      + runtime                        = "nodejs22.x"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "qDkJSxoYPeT7l69CJo1GYT3iibU86UmiTuYA2j4Dyd0="
+      + source_code_size               = (known after apply)
+      + tags_all                       = (known after apply)
+      + timeout                        = 10
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = (known after apply)
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+
+      + vpc_config {
+          + ipv6_allowed_for_dual_stack = false
+          + security_group_ids          = (known after apply)
+          + subnet_ids                  = [
+              + "<AWS_RESOURCE_ID_REDACTED>",
+              + "<AWS_RESOURCE_ID_REDACTED>",
+              + "<AWS_RESOURCE_ID_REDACTED>",
+              + "<AWS_RESOURCE_ID_REDACTED>",
+              + "<AWS_RESOURCE_ID_REDACTED>",
+              + "<AWS_RESOURCE_ID_REDACTED>",
+            ]
+          + vpc_id                      = (known after apply)
+        }
+    }
+
+  # aws_lambda_permission.api_gateway will be created
+  + resource "aws_lambda_permission" "api_gateway" {
+      + action              = "lambda:InvokeFunction"
+      + function_name       = "g900-04-companies-lambda"
+      + id                  = (known after apply)
+      + principal           = "apigateway.amazonaws.com"
+      + source_arn          = (known after apply)
+      + statement_id        = "AllowAPIGatewayInvoke"
+      + statement_id_prefix = (known after apply)
+    }
+
+  # aws_security_group.lambda will be created
+  + resource "aws_security_group" "lambda" {
+      + arn                    = (known after apply)
+      + description            = "Companies Lambda - outbound to RDS Proxy only"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "g900-04-companies-lambda-sg"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags_all               = (known after apply)
+      + vpc_id                 = "<AWS_RESOURCE_ID_REDACTED>"
+    }
+
+  # aws_security_group.rds will be created
+  + resource "aws_security_group" "rds" {
+      + arn                    = (known after apply)
+      + description            = "coop-<AWS_RESOURCE_ID_REDACTED> - inbound from RDS Proxy and dev IP"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "g900-04-coop-<AWS_RESOURCE_ID_REDACTED>"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags_all               = (known after apply)
+      + vpc_id                 = "<AWS_RESOURCE_ID_REDACTED>"
+    }
+
+  # aws_security_group_rule.lambda_egress_to_rds will be created
+  + resource "aws_security_group_rule" "lambda_egress_to_rds" {
+      + description              = "To RDS"
+      + from_port                = 5432
+      + id                       = (known after apply)
+      + protocol                 = "tcp"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 5432
+      + type                     = "egress"
+    }
+
+  # aws_security_group_rule.lambda_egress_to_s3 will be created
+  + resource "aws_security_group_rule" "lambda_egress_to_s3" {
+      + description              = "To S3 via gateway endpoint"
+      + from_port                = 443
+      + id                       = (known after apply)
+      + prefix_list_ids          = (known after apply)
+      + protocol                 = "tcp"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 443
+      + type                     = "egress"
+    }
+
+  # aws_security_group_rule.rds_ingress_from_dev_ip will be created
+  + resource "aws_security_group_rule" "rds_ingress_from_dev_ip" {
+      + cidr_blocks              = [
+          + "49.230.59.79/32",
+        ]
+      + description              = "Dev direct access"
+      + from_port                = 5432
+      + id                       = (known after apply)
+      + protocol                 = "tcp"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 5432
+      + type                     = "ingress"
+    }
+
+  # aws_security_group_rule.rds_ingress_from_lambda will be created
+  + resource "aws_security_group_rule" "rds_ingress_from_lambda" {
+      + description              = "From Lambda"
+      + from_port                = 5432
+      + id                       = (known after apply)
+      + protocol                 = "tcp"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 5432
+      + type                     = "ingress"
+    }
+
+  # aws_vpc_endpoint.s3 will be created
+  + resource "aws_vpc_endpoint" "s3" {
+      + arn                   = (known after apply)
+      + cidr_blocks           = (known after apply)
+      + dns_entry             = (known after apply)
+      + id                    = (known after apply)
+      + ip_address_type       = (known after apply)
+      + network_interface_ids = (known after apply)
+      + owner_id              = (known after apply)
+      + policy                = (known after apply)
+      + prefix_list_id        = (known after apply)
+      + private_dns_enabled   = (known after apply)
+      + requester_managed     = (known after apply)
+      + route_table_ids       = [
+          + "<AWS_RESOURCE_ID_REDACTED>",
+        ]
+      + security_group_ids    = (known after apply)
+      + service_name          = "com.amazonaws.us-east-1.s3"
+      + service_region        = (known after apply)
+      + state                 = (known after apply)
+      + subnet_ids            = (known after apply)
+      + tags_all              = (known after apply)
+      + vpc_endpoint_type     = "Gateway"
+      + vpc_id                = "<AWS_RESOURCE_ID_REDACTED>"
+
+      + dns_options (known after apply)
+
+      + subnet_configuration (known after apply)
+    }
+
+Plan: 41 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ api_url                     = "<API_URL_REDACTED>" -> (known after apply)
+  ~ attachments_bucket_name     = "sawita-coop-attachments-<AWS_ACCOUNT_ID_REDACTED>" -> "g900-04-coop-attachments-<AWS_ACCOUNT_ID_REDACTED>"
+  ~ cognito_issuer              = "https://cognito-idp.us-east-1.amazonaws.com/<COGNITO_POOL_ID_REDACTED>" -> (known after apply)
+  ~ cognito_user_pool_client_id = "<COGNITO_CLIENT_ID_REDACTED>" -> (known after apply)
+  ~ cognito_user_pool_id        = "<COGNITO_POOL_ID_REDACTED>" -> (known after apply)
+  ~ lambda_function_name        = "sawita-companies-lambda" -> "g900-04-companies-lambda"
+  + rds_endpoint                = (known after apply)
+  ~ web_bucket_name             = "sawita-coop-web-<AWS_ACCOUNT_ID_REDACTED>" -> "g900-04-coop-web-<AWS_ACCOUNT_ID_REDACTED>"
+  ~ web_url                     = "<WEB_URL_REDACTED>" -> "<WEB_URL_REDACTED>"
+aws_security_group.lambda: Creating...
+aws_vpc_endpoint.s3: Creating...
+aws_apigatewayv2_api.companies: Creating...
+aws_security_group.rds: Creating...
+aws_cognito_user_pool.app: Creating...
+aws_apigatewayv2_api.companies: Creation complete after 2s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_stage.default: Creating...
+aws_cognito_user_pool.app: Creation complete after 3s [id=<COGNITO_POOL_ID_REDACTED>]
+aws_cognito_user_pool_client.spa: Creating...
+aws_apigatewayv2_stage.default: Creation complete after 1s [id=$default]
+aws_cognito_user_pool_client.spa: Creation complete after 0s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_authorizer.cognito_jwt: Creating...
+aws_apigatewayv2_authorizer.cognito_jwt: Creation complete after 2s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_security_group.lambda: Creation complete after 5s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_security_group.rds: Creation complete after 5s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_security_group_rule.lambda_egress_to_rds: Creating...
+aws_security_group_rule.rds_ingress_from_dev_ip: Creating...
+aws_security_group_rule.rds_ingress_from_lambda: Creating...
+aws_db_instance.coop_db: Creating...
+aws_security_group_rule.lambda_egress_to_rds: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_security_group_rule.rds_ingress_from_lambda: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_security_group_rule.rds_ingress_from_dev_ip: Creation complete after 3s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_vpc_endpoint.s3: Creation complete after 10s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_security_group_rule.lambda_egress_to_s3: Creating...
+aws_security_group_rule.lambda_egress_to_s3: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_db_instance.coop_db: Still creating... [00m10s elapsed]
+aws_db_instance.coop_db: Still creating... [00m20s elapsed]
+aws_db_instance.coop_db: Still creating... [00m30s elapsed]
+aws_db_instance.coop_db: Still creating... [00m40s elapsed]
+aws_db_instance.coop_db: Still creating... [00m50s elapsed]
+aws_db_instance.coop_db: Still creating... [01m00s elapsed]
+aws_db_instance.coop_db: Still creating... [01m10s elapsed]
+aws_db_instance.coop_db: Still creating... [01m20s elapsed]
+aws_db_instance.coop_db: Still creating... [01m30s elapsed]
+aws_db_instance.coop_db: Still creating... [01m40s elapsed]
+aws_db_instance.coop_db: Still creating... [01m50s elapsed]
+aws_db_instance.coop_db: Still creating... [02m00s elapsed]
+aws_db_instance.coop_db: Still creating... [02m10s elapsed]
+aws_db_instance.coop_db: Still creating... [02m20s elapsed]
+aws_db_instance.coop_db: Still creating... [02m30s elapsed]
+aws_db_instance.coop_db: Still creating... [02m40s elapsed]
+aws_db_instance.coop_db: Still creating... [02m50s elapsed]
+aws_db_instance.coop_db: Still creating... [03m00s elapsed]
+aws_db_instance.coop_db: Still creating... [03m10s elapsed]
+aws_db_instance.coop_db: Still creating... [03m20s elapsed]
+aws_db_instance.coop_db: Still creating... [03m30s elapsed]
+aws_db_instance.coop_db: Still creating... [03m40s elapsed]
+aws_db_instance.coop_db: Still creating... [03m50s elapsed]
+aws_db_instance.coop_db: Still creating... [04m00s elapsed]
+aws_db_instance.coop_db: Still creating... [04m10s elapsed]
+aws_db_instance.coop_db: Still creating... [04m20s elapsed]
+aws_db_instance.coop_db: Still creating... [04m30s elapsed]
+aws_db_instance.coop_db: Still creating... [04m40s elapsed]
+aws_db_instance.coop_db: Still creating... [04m50s elapsed]
+aws_db_instance.coop_db: Still creating... [05m00s elapsed]
+aws_db_instance.coop_db: Creation complete after 5m6s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_lambda_function.companies: Creating...
+aws_lambda_function.companies: Still creating... [00m10s elapsed]
+aws_lambda_function.companies: Still creating... [00m20s elapsed]
+aws_lambda_function.companies: Still creating... [00m30s elapsed]
+aws_lambda_function.companies: Still creating... [00m40s elapsed]
+aws_lambda_function.companies: Still creating... [00m50s elapsed]
+aws_lambda_function.companies: Still creating... [01m00s elapsed]
+aws_lambda_function.companies: Still creating... [01m10s elapsed]
+aws_lambda_function.companies: Still creating... [01m20s elapsed]
+aws_lambda_function.companies: Still creating... [01m30s elapsed]
+aws_lambda_function.companies: Still creating... [01m40s elapsed]
+aws_lambda_function.companies: Still creating... [01m50s elapsed]
+aws_lambda_function.companies: Still creating... [02m00s elapsed]
+aws_lambda_function.companies: Still creating... [02m10s elapsed]
+aws_lambda_function.companies: Still creating... [02m20s elapsed]
+aws_lambda_function.companies: Still creating... [02m30s elapsed]
+aws_lambda_function.companies: Still creating... [02m40s elapsed]
+aws_lambda_function.companies: Still creating... [02m50s elapsed]
+aws_lambda_function.companies: Still creating... [03m00s elapsed]
+aws_lambda_function.companies: Still creating... [03m10s elapsed]
+aws_lambda_function.companies: Still creating... [03m22s elapsed]
+aws_lambda_function.companies: Still creating... [03m32s elapsed]
+aws_lambda_function.companies: Still creating... [03m42s elapsed]
+aws_lambda_function.companies: Still creating... [03m52s elapsed]
+aws_lambda_function.companies: Still creating... [04m02s elapsed]
+aws_lambda_function.companies: Creation complete after 4m3s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_lambda_permission.api_gateway: Creating...
+aws_apigatewayv2_integration.lambda: Creating...
+aws_lambda_permission.api_gateway: Creation complete after 0s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_integration.lambda: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.confirm_attachment: Creating...
+aws_apigatewayv2_route.list_coop_info: Creating...
+aws_apigatewayv2_route.download_attachment_url: Creating...
+aws_apigatewayv2_route.list_students: Creating...
+aws_apigatewayv2_route.get_student: Creating...
+aws_apigatewayv2_route.create_coop_plan: Creating...
+aws_apigatewayv2_route.request_attachment_upload: Creating...
+aws_apigatewayv2_route.screen_coop_plan: Creating...
+aws_apigatewayv2_route.export_coop_plans: Creating...
+aws_apigatewayv2_route.select_coop_plan: Creating...
+aws_apigatewayv2_route.select_coop_plan: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.list_coop_plans: Creating...
+aws_apigatewayv2_route.export_coop_plans: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.submit_coop_plan: Creating...
+aws_apigatewayv2_route.confirm_attachment: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.download_attachment_url: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.request_attachment_upload: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.list_students: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.get_student: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.list_attachments: Creating...
+aws_apigatewayv2_route.get_coop_plan: Creating...
+aws_apigatewayv2_route.get_position: Creating...
+aws_apigatewayv2_route.get_plan_eligibility: Creating...
+aws_apigatewayv2_route.update_coop_plan: Creating...
+aws_apigatewayv2_route.screen_coop_plan: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.list_companies: Creating...
+aws_apigatewayv2_route.create_coop_plan: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.get_me: Creating...
+aws_apigatewayv2_route.list_coop_info: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.delete_attachment: Creating...
+aws_apigatewayv2_route.list_coop_plans: Creation complete after 0s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.list_periods: Creating...
+aws_apigatewayv2_route.submit_coop_plan: Creation complete after 0s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.list_positions: Creating...
+aws_apigatewayv2_route.get_position: Creation complete after 2s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.get_dashboard_summary: Creating...
+aws_apigatewayv2_route.get_plan_eligibility: Creation complete after 2s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.get_company: Creating...
+aws_apigatewayv2_route.get_me: Creation complete after 2s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.endorse_coop_plan: Creating...
+aws_apigatewayv2_route.get_coop_plan: Creation complete after 3s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.list_companies: Creation complete after 3s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.list_attachments: Creation complete after 3s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.update_coop_plan: Creation complete after 3s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.get_dashboard_summary: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.get_company: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.delete_attachment: Creation complete after 3s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.endorse_coop_plan: Creation complete after 1s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.list_positions: Creation complete after 3s [id=<AWS_RESOURCE_ID_REDACTED>]
+aws_apigatewayv2_route.list_periods: Creation complete after 3s [id=<AWS_RESOURCE_ID_REDACTED>]
+
+Warning: AWS resource not found during refresh
+
+  with aws_cognito_user_pool_client.spa,
+  on cognito.tf line 40, in resource "aws_cognito_user_pool_client" "spa":
+  40: resource "aws_cognito_user_pool_client" "spa" {
+
+Automatically removing from Terraform State instead of returning the error,
+which may trigger resource recreation. Original error: couldn't find resource
+
+Apply complete! Resources: 41 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+api_url = "<API_URL_REDACTED>"
+attachments_bucket_name = "g900-04-coop-attachments-<AWS_ACCOUNT_ID_REDACTED>"
+aws_region = "us-east-1"
+cognito_issuer = "https://cognito-idp.us-east-1.amazonaws.com/<COGNITO_POOL_ID_REDACTED>"
+cognito_user_pool_client_id = "<COGNITO_CLIENT_ID_REDACTED>"
+cognito_user_pool_id = "<COGNITO_POOL_ID_REDACTED>"
+cors_allow_origin = "http://localhost:5173"
+db_name = "coop_db"
+db_username = "postgres"
+lambda_function_name = "g900-04-companies-lambda"
+rds_endpoint = "<RDS_ENDPOINT_REDACTED>"
+web_bucket_name = "g900-04-coop-web-<AWS_ACCOUNT_ID_REDACTED>"
+web_url = "<WEB_URL_REDACTED>"

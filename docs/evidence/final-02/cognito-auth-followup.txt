@@ -1,0 +1,52 @@
+# Cognito Setup Follow-up Evidence
+
+Date (UTC+7): 2026-12-02
+Pool: fresh g900-04 Cognito pool
+Test account credentials: intentionally not recorded
+
+## Setup performed
+
+- Configured permanent test accounts for `student1@example.com` through
+  `student5@example.com`, `advisor1@example.com`, `staff1@example.com`,
+  `admin1@example.com`, `committee1@example.com`, and unmapped
+  `nobody1@example.com`. Student 1 existed before the cohort extension;
+  Student 2 through Student 5 were added for this seed cohort.
+- Passwords were provided only to Cognito and the verification process and
+  were not written to this evidence or committed.
+- Ran `npm run db:seed-users` with approved Cognito `sub` values for all five
+  Student accounts and the other mapped roles. The unmapped account was
+  deliberately excluded.
+- Database output showed active mappings for STUDENT, ADVISOR, STAFF, ADMIN,
+  and COMMITTEE; student-to-record mapping evidence is in
+  `student-cohort-mapping.txt`.
+
+## Results
+
+| Check | Result |
+|---|---|
+| SRP login + `GET /me` for STUDENT | PASS — HTTP 200, role matches |
+| SRP login + `GET /me` for ADVISOR | PASS — HTTP 200, role matches |
+| SRP login + `GET /me` for STAFF | PASS — HTTP 200, role matches |
+| SRP login + `GET /me` for ADMIN | PASS — HTTP 200, role matches |
+| SRP login + `GET /me` for COMMITTEE | PASS — HTTP 200, role matches |
+| `npm run verify:auth` | PASS — all checks passed |
+| Public API routes without token | PASS — 6 routes returned HTTP 200 |
+| Protected API routes without token | PASS — 19 routes returned HTTP 401 |
+| Protected API routes with forged token | PASS — 19 routes returned HTTP 401 |
+| Valid unmapped account on protected routes | PASS — 19 routes returned HTTP 403 |
+| `npm run verify:roles` | PARTIAL — 8 plan checks failed because no demo plans exist |
+
+`infra/verify-auth.mjs` was corrected to send the HTTP method declared for each
+route. The attachment path probe uses a valid positive integer that does not
+identify a real attachment. After this correction the authentication check
+passed.
+
+The role matrix script expects coop plan IDs 1 and 2; the fresh database has
+zero coop plans. Plan ownership/permission flows therefore still need demo
+plans before that matrix can pass.
+
+## Privacy and outstanding evidence
+
+- No password or Cognito `sub` value is included here.
+- No browser screenshots were captured.
+- No independent teammate/tester replay was performed.

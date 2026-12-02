@@ -43,28 +43,35 @@ Cognito only answers *who is this*. The database answers *what may they do*.
 
 ## Test accounts
 
-Five accounts exist in the pool for authentication and permission testing:
+The pool has five seeded student accounts, four role accounts, and one
+intentionally unmapped account:
 
 | Email | Intended role | `app_users` row |
 |---|---|---|
-| `student1@example.com` | STUDENT (student) | yes |
+| `student1@example.com` through `student5@example.com` | STUDENT | yes |
 | `advisor1@example.com` | ADVISOR (teacher / อาจารย์ที่ปรึกษา) | yes |
 | `staff1@example.com` | STAFF (co-op office) | yes |
 | `admin1@example.com` | ADMIN | yes |
+| `committee1@example.com` | COMMITTEE | yes |
 | `nobody1@example.com` | none, intentionally unmapped | **no** |
+
+The student accounts map in order to IDs `6900000001` through `6900000005`,
+seeded by `infra/migrate/source/coop-seed/coop-seed.sql`.
 
 `nobody1@example.com` is a test fixture for the "authenticated but not
 authorised" path. The account can authenticate with Cognito, but because it
 has no `app_users` row, protected API requests should return `403`. Keep it
 unmapped so `verify:auth` can continue testing this behaviour.
 
-Only the four administrator-approved Cognito `sub` values are mapped by
-`infra/seed-app-users.sh`. Configure `COOP_APPROVED_STUDENT_SUB`,
+Approved Cognito `sub` values are mapped by `infra/seed-app-users.sh`.
+Configure `COOP_APPROVED_STUDENT_SUBS` as a comma-separated list and
+`SEED_STUDENT_IDS` as the corresponding comma-separated student IDs in the
+same order. The legacy single-account variables
+`COOP_APPROVED_STUDENT_SUB` and `SEED_STUDENT_ID` remain supported. Also set
 `COOP_APPROVED_ADVISOR_SUB`, `COOP_APPROVED_STAFF_SUB`, and
 `COOP_APPROVED_ADMIN_SUB` explicitly in the shell before running the seed
 script. The script assigns roles by these immutable identity values, not by
-email, and deactivates active `app_users` rows whose `cognito_sub` is not in
-the approved set. Email is used only as the account's contact/login attribute.
+email. Email is used only as the account's contact/login attribute.
 Public self-sign-up is disabled; new accounts must be created by an
 administrator and must not receive an application role unless their `sub` is
 explicitly allowlisted.
@@ -83,19 +90,21 @@ export COOP_ADMIN_PASSWORD='...'
 export COOP_UNMAPPED_PASSWORD='...'
 ```
 
-`verify:roles` requires all four role-account variables.
+`verify:roles` uses student1 plus the ADVISOR, STAFF, and ADMIN accounts;
+it requires those four account-password variables.
 `verify:auth` uses the variable matching its primary account (student by
 default) and requires `COOP_UNMAPPED_PASSWORD` for
 `nobody1@example.com`. The unmapped account password must be distinct from
 all four role-account passwords.
 
 The intended role comes from the account's `app_users` row, not from Cognito
-claims or email addresses. `npm run db:seed-users` resolves the four explicitly
-approved `sub` values in the configured pool and updates those database rows.
-After rebuilding the pool or recreating an account, an administrator must
-review the new `sub` values and update the four `COOP_APPROVED_*_SUB` variables
-before running the seed script. Do not approve accounts automatically by
-matching their email address.
+claims or email addresses. `npm run db:seed-users` resolves each explicitly
+approved Student `sub` and the approved role-account `sub` values in the
+configured pool before updating database rows. After rebuilding the pool or
+recreating an account, an administrator must review the new `sub` values and
+update the corresponding `COOP_APPROVED_*_SUB` variables before running the
+seed script. Do not approve accounts automatically by matching their email
+address.
 
 Change a password using an administrator operation:
 
