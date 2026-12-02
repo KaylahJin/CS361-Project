@@ -38,7 +38,10 @@
    - **กรณีข้อมูลใหม่:** ทำการ INSERT เข้าตาราง
    - **กรณีมีข้อมูลเดิมและค่าเปลี่ยนแปลง:** ทำการ UPDATE เฉพาะฟิลด์ที่เปลี่ยน
    - **กรณีมีข้อมูลเดิมและค่าตรงกันทั้งหมด:** นับเป็น SKIPPED และไม่สั่งเขียนข้อมูลซ้ำ
-   - **Foreign Key Violation:** หากพบ student_id ในรายวิชาที่ไม่มีใน students.csv ระบบจะนับเป็น failed และข้ามแถวดังกล่าว
+   - **Foreign Key Violation:** หากพบ student_id ในรายวิชาที่ไม่มีในฐานข้อมูล ระบบจะยกเลิกทั้งไฟล์และไม่เขียนข้อมูลใด
+   - **Atomic Import:** ต้องรันทั้งสองไฟล์ใน Database Transaction เดียวกัน ทุกข้อผิดพลาดหรือฐานข้อมูลไม่พร้อมรับขึ้นทำให้ transaction rollback โดยข้อมูลและแผนเดิมคงอยู่
+   - **Dry Run:** ตรวจรูปแบบและแสดงรายการผลก่อนการนำเข้า โดยไม่เริ่ม transaction ที่เขียนข้อมูลหรือบันทึก import_audit
+   - **Import Audit:** การนำเข้าสำเร็จจะบันทึกผู้นำเข้า (`imported_by`) และเวลาที่นำเข้า (`imported_at`) ลงตาราง `import_audit`
 
 ---
 
@@ -59,15 +62,15 @@ PGSSLMODE=require
 ### 2.2 คำสั่งการทำงาน
 1. **ทดสอบความถูกต้องโดยไม่เขียนลงฐานข้อมูล (Dry-run):**
    ```bash
-   npx tsx infra/migrate/source/student-import/import-students-grades.ts --dry-run
+   npm run import:students:dry-run -- --students=<path> --courses=<path> --report=<path>
    ```
 2. **นำเข้าข้อมูลจริงลงฐานข้อมูล (Import Run):**
    ```bash
-   npx tsx infra/migrate/source/student-import/import-students-grades.ts
+   npm run import:students -- --students=<path> --courses=<path> --report=<path> --imported-by=<ชื่อผู้ดูแล>
    ```
 3. **ทดสอบการทำงานซ้ำ (Idempotency Re-run):**
    ```bash
-   npx tsx infra/migrate/source/student-import/import-students-grades.ts
+   npm run import:students -- --students=<path> --courses=<path> --report=<path> --imported-by=<ชื่อผู้ดูแล>
    ```
 
 ### 2.3 การแก้ไขปัญหาเบื้องต้น (Troubleshooting)
@@ -80,3 +83,9 @@ PGSSLMODE=require
 | failed > 0 จากข้อมูลผิด | วันที่ผิด, GPA ไม่ใช่ตัวเลข, หรือรหัส นศ. ไม่ครบ 10 หลัก | ตรวจดู row number ใน reports/import-report.json แล้วแก้ไฟล์ CSV |
 | สคริปต์ค้าง ไม่ขยับ | ติด Lock Contention จากคำสั่ง SELECT ... FOR UPDATE | สั่งปลด lock ใน DB: `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND datname = current_database();` |
 | Error: no encryption | ไม่ได้ระบุ SSL ในการต่อ Remote RDS | ใส่ `PGSSLMODE=require` ในไฟล์ .env |
+
+### 2.4 เกณฑ์รับรองการนำเข้า
+- รันไฟล์เดิมซ้ำ 2 ครั้ง: จำนวน student และ student_course ไม่เพิ่ม
+- ไฟล์ที่มีแถวผิด: แก้หรือยกเลิกก่อนจึงไม่มีแถวใดเขียนลงฐานข้อมูล และรายงานระบุไฟล์กับหมายเลขแถว
+- นักศึกษาที่มีแผนหรือ `plan_reviews` อยู่แล้ว: การนำเข้าข้อมูลนักศึกษาอัปเดตเฉพาะตารางนักศึกษาและผลการเรียน โดยไม่แก้แผนหรือประวัติการตรวจ
+- การนำเข้าสำเร็จต้องมีแถวใน `import_audit` พร้อมผู้นำเข้าและเวลาที่บันทึก

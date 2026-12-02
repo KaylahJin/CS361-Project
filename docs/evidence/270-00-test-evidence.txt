@@ -1,0 +1,8 @@
+Issue 270 acceptance evidence
+Scratch database: coop_db_student_import_test
+Students before/after repeat: 10/10
+Student courses before/after repeat: 78/78
+Dry-run: PASS
+Bad-row atomicity: PASS
+Existing plan and plan_reviews preservation: PASS
+Import audit: {"imported_by":"issue270-evidence","imported_at":"2026-11-30 05:36:16.071914+00"}

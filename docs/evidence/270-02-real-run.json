@@ -1,0 +1,639 @@
+{
+  "generatedAt": "2026-11-30T05:36:59.521Z",
+  "dryRun": false,
+  "importedBy": "issue270-evidence",
+  "students": {
+    "total": 10,
+    "inserted": 0,
+    "updated": 0,
+    "skipped": 10,
+    "failed": 0,
+    "results": [
+      {
+        "file": "students.csv",
+        "row": 2,
+        "key": "6100000001",
+        "status": "SKIPPED",
+        "message": "ข้อมูลตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "students.csv",
+        "row": 3,
+        "key": "6100000002",
+        "status": "SKIPPED",
+        "message": "ข้อมูลตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "students.csv",
+        "row": 4,
+        "key": "6100000003",
+        "status": "SKIPPED",
+        "message": "ข้อมูลตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "students.csv",
+        "row": 5,
+        "key": "6100000004",
+        "status": "SKIPPED",
+        "message": "ข้อมูลตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "students.csv",
+        "row": 6,
+        "key": "6100000005",
+        "status": "SKIPPED",
+        "message": "ข้อมูลตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "students.csv",
+        "row": 7,
+        "key": "6100000006",
+        "status": "SKIPPED",
+        "message": "ข้อมูลตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "students.csv",
+        "row": 8,
+        "key": "6600000001",
+        "status": "SKIPPED",
+        "message": "ข้อมูลตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "students.csv",
+        "row": 9,
+        "key": "6600000002",
+        "status": "SKIPPED",
+        "message": "ข้อมูลตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "students.csv",
+        "row": 10,
+        "key": "6600000003",
+        "status": "SKIPPED",
+        "message": "ข้อมูลตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "students.csv",
+        "row": 11,
+        "key": "6600000004",
+        "status": "SKIPPED",
+        "message": "ข้อมูลตรงกับฐานข้อมูลแล้ว"
+      }
+    ]
+  },
+  "studentCourses": {
+    "total": 78,
+    "inserted": 0,
+    "updated": 0,
+    "skipped": 78,
+    "failed": 0,
+    "results": [
+      {
+        "file": "student_courses.csv",
+        "row": 2,
+        "key": "6100000001/คพ.101",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 3,
+        "key": "6100000001/คพ.102",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 4,
+        "key": "6100000001/คพ.111",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 5,
+        "key": "6100000001/คพ.216",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 6,
+        "key": "6100000001/คพ.251",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 7,
+        "key": "6100000001/คพ.264",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 8,
+        "key": "6100000001/คพ.384",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 9,
+        "key": "6100000001/คพ.322",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 10,
+        "key": "6100000002/คพ.101",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 11,
+        "key": "6100000002/คพ.102",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 12,
+        "key": "6100000002/คพ.111",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 13,
+        "key": "6100000002/คพ.213",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 14,
+        "key": "6100000002/คพ.251",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 15,
+        "key": "6100000002/คพ.264",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 16,
+        "key": "6100000002/คพ.384",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 17,
+        "key": "6100000002/คพ.266",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 18,
+        "key": "6100000002/คพ.302",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 19,
+        "key": "6100000003/คพ.101",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 20,
+        "key": "6100000003/คพ.102",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 21,
+        "key": "6100000003/คพ.111",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 22,
+        "key": "6100000003/คพ.213",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 23,
+        "key": "6100000003/คพ.251",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 24,
+        "key": "6100000003/คพ.264",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 25,
+        "key": "6100000003/คพ.384",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 26,
+        "key": "6100000003/คพ.348",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 27,
+        "key": "6100000004/คพ.101",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 28,
+        "key": "6100000004/คพ.102",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 29,
+        "key": "6100000004/คพ.111",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 30,
+        "key": "6100000004/คพ.216",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 31,
+        "key": "6100000004/คพ.251",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 32,
+        "key": "6100000004/คพ.264",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 33,
+        "key": "6100000004/คพ.384",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 34,
+        "key": "6100000004/คพ.322",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 35,
+        "key": "6100000005/คพ.101",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 36,
+        "key": "6100000005/คพ.102",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 37,
+        "key": "6100000005/คพ.111",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 38,
+        "key": "6100000005/คพ.213",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 39,
+        "key": "6100000005/คพ.251",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 40,
+        "key": "6100000005/คพ.264",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 41,
+        "key": "6100000005/คพ.384",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 42,
+        "key": "6100000005/คพ.322",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 43,
+        "key": "6600000001/คพ.100",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 44,
+        "key": "6600000001/คพ.101",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 45,
+        "key": "6600000001/คพ.102",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 46,
+        "key": "6600000001/คพ.111",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 47,
+        "key": "6600000001/คพ.213",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 48,
+        "key": "6600000001/คพ.251",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 49,
+        "key": "6600000001/คพ.180",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 50,
+        "key": "6600000001/คพ.331",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 51,
+        "key": "6600000002/คพ.100",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 52,
+        "key": "6600000002/คพ.101",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 53,
+        "key": "6600000002/คพ.102",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 54,
+        "key": "6600000002/คพ.111",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 55,
+        "key": "6600000002/คพ.213",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 56,
+        "key": "6600000002/คพ.216",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 57,
+        "key": "6600000002/คพ.251",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 58,
+        "key": "6600000002/คพ.261",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 59,
+        "key": "6600000002/คพ.180",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 60,
+        "key": "6600000002/คพ.262",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 61,
+        "key": "6600000003/คพ.100",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 62,
+        "key": "6600000003/คพ.101",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 63,
+        "key": "6600000003/คพ.102",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 64,
+        "key": "6600000003/คพ.111",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 65,
+        "key": "6600000003/คพ.213",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 66,
+        "key": "6600000003/คพ.251",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 67,
+        "key": "6600000003/คพ.261",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 68,
+        "key": "6600000003/คพ.180",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 69,
+        "key": "6600000003/คพ.240",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 70,
+        "key": "6600000004/คพ.100",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 71,
+        "key": "6600000004/คพ.101",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 72,
+        "key": "6600000004/คพ.102",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 73,
+        "key": "6600000004/คพ.111",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 74,
+        "key": "6600000004/คพ.216",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 75,
+        "key": "6600000004/คพ.251",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 76,
+        "key": "6600000004/คพ.261",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 77,
+        "key": "6600000004/คพ.180",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 78,
+        "key": "6600000004/คพ.331",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      },
+      {
+        "file": "student_courses.csv",
+        "row": 79,
+        "key": "6600000004/คพ.301",
+        "status": "SKIPPED",
+        "message": "ผลการเรียนตรงกับฐานข้อมูลแล้ว"
+      }
+    ]
+  }
+}

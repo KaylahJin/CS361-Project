@@ -141,6 +141,7 @@ apply_v3_migration() {
     "$REPO_ROOT/infra/migrate/migrations/v3_04_review_steps_upgrade.sql" \
     "$REPO_ROOT/infra/migrate/migrations/v3_05_one_plan_per_period_upgrade.sql" \
     "$REPO_ROOT/infra/migrate/migrations/v7_01_plan_export_upgrade.sql" \
+    "$REPO_ROOT/infra/migrate/migrations/v7_02_student_import_upgrade.sql" \
     "$REPO_ROOT/infra/migrate/migrations/v7_03_review_step_grants_upgrade.sql"
   do
     if [ ! -f "$migration" ]; then
