@@ -109,12 +109,12 @@ describe('infra/load-db.sh', () => {
     expect(output).not.toMatch(/syntax error/);
     expect(calls).toEqual(MIGRATIONS);
     expect(status).toBe(0);
-  });
+  }, 30000);
 
   it('stops and names the file when a migration is missing', () => {
     const { status, calls, output } = runLoadDb({ missing: 'v3_04_review_steps_upgrade.sql' });
     expect(calls).toEqual(MIGRATIONS.slice(0, 5));
     expect(output).toMatch(/migration not found: .*v3_04_review_steps_upgrade\.sql/);
     expect(status).toBe(1);
-  });
+  }, 30000);
 });

@@ -296,6 +296,20 @@ npm run web:deploy
 หากไม่ต้องการ `-auto-approve` ให้รัน `npm run lambda:deploy` และอ่าน Terraform prompt เอง
 สคริปต์ที่ rerun ซ้ำควรเป็นแบบ idempotent และต้องจบด้วย post-deploy check
 
+ขั้นตอนนี้ deploy S3 สอง bucket ที่มีหน้าที่แยกกัน โดยต้องรันหลัง `terraform apply`
+เพราะสคริปต์อ่านชื่อ bucket และค่า environment จาก Terraform outputs:
+
+- `npm run attachments:deploy` สร้าง/ซ่อม bucket สำหรับไฟล์แนบของแผนงาน เป็น private bucket
+  เปิด Block Public Access และ encryption; คำสั่งนี้ตั้งค่า bucket เท่านั้น ไม่ได้อัปโหลดไฟล์แนบ
+- `npm run web:deploy` build frontend และอัปโหลดไฟล์ไปยัง S3 static website bucket
+  bucket นี้เปิดอ่านหน้าเว็บแบบ public; สคริปต์ตรวจ URL หลัง deploy และแสดง URL เมื่อสำเร็จ
+
+ชื่อ bucket และ URL ตรวจได้ด้วย `terraform -chdir=infra/terraform output -raw attachments_bucket_name`,
+`terraform -chdir=infra/terraform output -raw web_bucket_name` และ
+`terraform -chdir=infra/terraform output -raw web_url` ตามลำดับที่ต้องการ
+เว็บไซต์ใช้ S3 website endpoint แบบ HTTP ตามข้อจำกัดของ AWS Academy; อย่าเปิด public access
+ให้ bucket สำหรับไฟล์แนบ
+
 ## 9. Verify
 
 รัน API/database checks โดยไม่ใส่ password ในคำสั่ง:
