@@ -80,8 +80,6 @@ if [ -z "${PGPASSWORD:-}" ]; then
   printf '\n' >&2
 fi
 export PGPASSWORD PGCLIENTENCODING=UTF8
-ADVISOR_STUDENT_ID="${ADVISOR_STUDENT_ID:-${SEED_STUDENT_ID:-6600000001}}"
-
 psql_var() {
   local sql="$1"; shift
   psql -X -h "$PGHOST" -p 5432 -U "$PGUSER" -d "$PGDATABASE" \
@@ -92,7 +90,7 @@ if [ "$(psql_var "SELECT to_regclass('public.app_users') IS NOT NULL;" -tA)" != 
   echo "error: app_users missing; run npm run db:load first." >&2
   exit 1
 fi
-for STUDENT_ID in "${STUDENT_IDS[@]}" "$ADVISOR_STUDENT_ID"; do
+for STUDENT_ID in "${STUDENT_IDS[@]}"; do
   if [ "$(psql_var "SELECT EXISTS (SELECT 1 FROM students WHERE student_id=:'id');" -v id="$STUDENT_ID" -tA)" != t ]; then
     echo "error: student $STUDENT_ID missing." >&2
     exit 1
@@ -202,10 +200,12 @@ while IFS= read -r account; do
     -v committee_sub="$COMMITTEE_SUB" "${LINK_ARGS[@]}" >/dev/null
 
   if [ "$ROLE" = ADVISOR ]; then
-    psql_var "
-      INSERT INTO advisor_student_assignments(advisor_sub,student_id)
-      VALUES (:'sub',:'student_id') ON CONFLICT DO NOTHING;
-    " -v sub="$SUB" -v student_id="$ADVISOR_STUDENT_ID" >/dev/null
+    for STUDENT_ID in "${STUDENT_IDS[@]}"; do
+      psql_var "
+        INSERT INTO advisor_student_assignments(advisor_sub,student_id)
+        VALUES (:'sub',:'student_id') ON CONFLICT DO NOTHING;
+      " -v sub="$SUB" -v student_id="$STUDENT_ID" >/dev/null
+    done
   fi
   echo "upserted approved role: $ROLE"
 done < "$TMP"

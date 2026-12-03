@@ -2,11 +2,11 @@
 
 Date (UTC+7): 2026-12-02
 Repository: KaylahJin/CS361-Project
-Commit SHA: 467779459dbee33cac272040fb1d8b6b1921ea30
+Source revision: modified working tree; no commit SHA was recorded for the live run.
 Command shell: Windows PowerShell / Git Bash
 Platform: Windows
 
-## Passed read-only/validation checks
+## Verification checks and results
 
 1. Terraform validate
    Result: PASS
@@ -21,7 +21,7 @@ Platform: Windows
    Prefix: g900-04
    Region: us-east-1
    API: https://pc206wzwu4.execute-api.us-east-1.amazonaws.com
-   Web: http://g900-04-coop-web-687726375917.s3-website-us-east-1.amazonaws.com
+   Web: http://g900-04-coop-web-<redacted>.s3-website-us-east-1.amazonaws.com
    RDS: g900-04-coop-db-dev.cj8xh13jmcsz.us-east-1.rds.amazonaws.com
 
 3. Database load
@@ -65,23 +65,28 @@ Platform: Windows
    omitted from this evidence.
    `npm run db:seed-users` mapped all five approved role identities.
    SRP login + GET /me returned HTTP 200 and the expected role for all five.
-   `npm run verify:auth`: all checks passed; public routes returned 200,
-   protected routes without/with a forged token returned 401, and the valid
-   unmapped account received 403 on protected routes.
+   The recorded `npm run verify:auth` run passed its checks: public routes
+   returned 200, protected routes without/with a forged token returned 401,
+   and the valid unmapped account received 403. The mapped-account probes also
+   sent the routes' actual write methods; see section 11 for the safety limit.
 
 10. Role permission matrix
    Result: PARTIAL.
-   `npm run verify:roles` authenticated all four roles covered by the script
-   and confirmed their `/me` role and student access checks, but 8 plan-ID
-   checks did not match because the fresh database contains no coop_plans rows.
-   The test expects plan IDs 1 and 2; both returned 404. Demo plan data and
-   end-to-end plan workflows remain unverified.
+   The recorded `npm run verify:roles` result reported 8 plan-ID checks as
+   failing because expected plan IDs 1 and 2 returned 404. The raw output for
+   this run was not retained. The separately captured student screenshot shows
+   a draft plan, while the advisor screenshot shows 0 plans; therefore this
+   evidence does not establish that the database had no plans or that the
+   advisor could see the five mapped students. The exact stack/state and
+   capture times for those screenshots and the partial role run were not
+   recorded, so the results cannot be reconciled further.
 
 11. Authentication verifier correction
-   `infra/verify-auth.mjs` previously sent every route as GET although the
-   route policy includes POST/PATCH/DELETE. It now preserves each declared
-   HTTP method and uses a valid non-existent attachment ID for auth probes.
-   After the correction, `npm run verify:auth` passed.
+   The recorded `npm run verify:auth` pass used the route's declared HTTP
+   method for authenticated probes, including write methods. Those probes
+   could invoke handlers and are not evidence of read-only verification.
+   The current source limits real-token probes to GET routes; this correction
+   has not been run against AWS.
 
 ## Known blocker found
 
@@ -98,18 +103,30 @@ recreation. The apply completed successfully; see the redacted Terraform logs.
 
 ## Not claimed
 
-- No browser screenshots for role login were captured.
+- Browser screenshots are present in `final-02/`: student, advisor, staff,
+  admin, and committee. The student screenshot shows a draft plan; the
+  advisor screenshot shows no plans.
 - No end-user tester sheet run is claimed.
-- Full role permission matrix and plan lifecycle are not verified because
-  demonstration coop plans were not present in the fresh database.
+- Full role permission matrix and plan lifecycle are not verified. The
+  available screenshots and partial role result do not establish consistent
+  plan visibility or advisor assignment.
 - Private attachments bucket exists and has Block Public Access/encryption/AES256,
   CORS, HTTPS-only policy, and lifecycle configured. It was not verified through
   a browser attachment flow.
 
+## Evidence limitations
+
+- Start/end timestamps for the full rebuild and its elapsed time were not
+  captured. Elapsed time is not claimed; see the measurement limitation
+  permitted for #273 by #263.
+- Raw output for the partial `npm run verify:roles` run was not retained.
+  Its result remains PARTIAL and is not marked as passed.
+
 ## Required follow-up evidence
 
-- db:load and db:migrate-v7 output
-- demo plan seed and successful `npm run verify:roles`
+- Raw `verify:roles` output and a rerun against the same recorded stack/state,
+  or a documented limitation if that cannot be reproduced
+- Evidence reconciling student draft visibility with the advisor's empty view
 - screenshots login for STUDENT, ADVISOR, STAFF, ADMIN, COMMITTEE
 - tester rerun using the guide
 

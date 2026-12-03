@@ -163,11 +163,9 @@ async function main() {
   console.log();
 
   console.log('protected routes, real token');
-  for (const route of PROTECTED_ROUTES) {
+  for (const route of PROTECTED_ROUTES.filter((route) => route.method === 'GET')) {
     const code = await status(api, route, idToken);
-    // Not a pass/fail check because the handler response depends on the route
-    // and current seed data. A mapped account may still see 404 for absent
-    // plans or 400 when a write route is intentionally called without a body.
+    // Handler responses depend on the route and current seed data.
     console.log(`  info  ${route.method} ${route.path}: ${code} (handler response for a mapped account)`);
   }
   console.log();

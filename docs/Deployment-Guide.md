@@ -59,7 +59,7 @@ cp terraform.tfvars.example terraform.tfvars
 terraform init
 ```
 
-แก้ `terraform.tfvars` ทั้งสามค่าจำเป็น:
+แก้ `terraform.tfvars` ทั้งสี่ค่าจำเป็น:
 
 - `name_prefix` ต้องขึ้นต้นด้วยตัวอักษรพิมพ์เล็ก มี lowercase/digit/hyphen เท่านั้น ไม่ซ้ำกับทีม
 - `db_password` อย่างน้อย 8 ตัวอักษร ห้าม `/`, `@`, `"`, และช่องว่าง
@@ -93,10 +93,12 @@ terraform apply
 ```bash
 cd ../..
 npm run db:load -- --no-seed-users
-npm run db:migrate-v7
 ```
 
-`npm run db:load` รองรับ rerun และจะข้าม schema/seed หาก database โหลดแล้ว
+`npm run db:load` โหลด schema/seed และ migrations V3/V7 ที่รองรับ รวมถึง
+`v7_03`; ไม่ต้องรัน `npm run db:migrate-v7` ซ้ำ เพราะคำสั่งนั้นไม่รวม
+`v7_03` และ migrations ถูกรันโดย `db:load` อยู่แล้ว
+คำสั่งรองรับ rerun และจะข้าม schema/seed หาก database โหลดแล้ว
 `--no-seed-users` ใช้ใน fresh setup ก่อนสร้างบัญชี Cognito; หลังสร้างบัญชี
 และ export approved `sub` แล้วจึงรัน `npm run db:seed-users` ในขั้นตอนด้านล่าง
 ห้ามรัน `npm run db:load -- --reset` กับข้อมูลที่ต้องเก็บรักษา
@@ -126,7 +128,7 @@ psql -h "$PGHOST" -U "$PGUSER" -d "$PGDATABASE" -c \
    ORDER BY student_id;"
 ```
 
-### สร้างบัญชี Cognito และกำหนด role
+### Cognito setup and verification
 
 Public self-sign-up ถูกปิด บัญชีทดสอบต้องสร้างโดยผู้ดูแลผ่าน AWS CLI
 ตรวจสอบว่า AWS credentials ใช้ได้และ Terraform สร้าง User Pool แล้วก่อนทำขั้นตอนนี้:
@@ -270,6 +272,7 @@ read -r -s -p "Staff password: " COOP_STAFF_PASSWORD; printf '\n'; export COOP_S
 read -r -s -p "Admin password: " COOP_ADMIN_PASSWORD; printf '\n'; export COOP_ADMIN_PASSWORD
 read -r -s -p "Unmapped password: " COOP_UNMAPPED_PASSWORD; printf '\n'; export COOP_UNMAPPED_PASSWORD
 
+export OWN_STUDENT=6900000001
 npm run verify:auth
 npm run verify:roles
 npm run verify:scope
@@ -333,7 +336,8 @@ npm run verify:scope
 
 ## 10. บันทึก evidence
 
-เก็บ log ที่ `docs/evidence/226/` และ `docs/evidence/final-02/`
+เก็บ log ที่ `docs/evidence/226-reproducibility-log.txt` และ
+`docs/evidence/final-02/`
 
 ต้องมี:
 

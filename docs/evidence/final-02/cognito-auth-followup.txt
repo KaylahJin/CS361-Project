@@ -34,19 +34,24 @@ Test account credentials: intentionally not recorded
 | Protected API routes without token | PASS — 19 routes returned HTTP 401 |
 | Protected API routes with forged token | PASS — 19 routes returned HTTP 401 |
 | Valid unmapped account on protected routes | PASS — 19 routes returned HTTP 403 |
-| `npm run verify:roles` | PARTIAL — 8 plan checks failed because no demo plans exist |
+| `npm run verify:roles` | PARTIAL — 8 checks for expected plan IDs 1 and 2 returned 404; raw output was not retained |
 
-`infra/verify-auth.mjs` was corrected to send the HTTP method declared for each
-route. The attachment path probe uses a valid positive integer that does not
-identify a real attachment. After this correction the authentication check
-passed.
+`infra/verify-auth.mjs` sent each route's declared method during the recorded
+real-token probes, including write methods, so it may have invoked write
+handlers. The current source limits real-token probes to GET routes; this
+correction has not been verified against AWS.
 
-The role matrix script expects coop plan IDs 1 and 2; the fresh database has
-zero coop plans. Plan ownership/permission flows therefore still need demo
-plans before that matrix can pass.
+The role-matrix run reported HTTP 404 for expected plan IDs 1 and 2, but its
+raw output was not retained. The separately captured student screenshot shows
+a draft plan and the advisor screenshot shows 0 plans. Since their stack and
+capture times were not recorded consistently, these results cannot be
+reconciled, and no claim is made that the database had zero plans or that the
+advisor was assigned all five students.
 
 ## Privacy and outstanding evidence
 
 - No password or Cognito `sub` value is included here.
-- No browser screenshots were captured.
+- Browser screenshots are present: `student-screenshot.png`,
+  `advisor-screenshot.png`, `staff-screenshot.png`, `admin-screenshot.png`,
+  and `committee-screenshot.png`.
 - No independent teammate/tester replay was performed.

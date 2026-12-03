@@ -1,7 +1,7 @@
 # Final-02-1 Sanitized Deployment and Script Log
 
 Date recorded: 2026-12-02 (UTC+7)
-Repository commit recorded for the rebuild: `467779459dbee33cac272040fb1d8b6b1921ea30`
+Source revision: modified working tree; no commit SHA was recorded for the live run.
 Environment: AWS Learner Lab, `us-east-1`, stack prefix `g900-04`
 
 ## Log provenance
@@ -84,9 +84,12 @@ SCRIPT_EXIT_CODE=0
 
 ## Known incomplete verification
 
-`npm run verify:roles` remains PARTIAL: 8 plan checks expect demo coop plan
-IDs 1 and 2, which do not exist in this database. The complete plan permission
-matrix and plan workflows are therefore not claimed as passed.
+`npm run verify:roles` remains PARTIAL: 8 checks for expected plan IDs 1 and 2
+returned 404 during that run. Its raw output was not retained. The separate
+student screenshot shows a draft plan while the advisor screenshot shows 0
+plans; the exact stack/state and capture times were not recorded consistently.
+The complete plan permission matrix and plan workflows are not claimed as passed,
+and no claim is made that the database had zero plans.
 
 ## Initial Terraform capture attempt
 
@@ -145,3 +148,7 @@ raw logs.
 The initial apply output includes a warning that the Cognito user-pool client
 was not found during refresh and was removed from Terraform state, which may
 trigger recreation. The apply completed successfully with 41 resources added.
+
+The full rebuild start/end timestamps and elapsed time were not captured.
+Elapsed time is not claimed; see the measurement limitation permitted for #273
+by #263. The partial `verify:roles` output was not retained and remains PARTIAL.

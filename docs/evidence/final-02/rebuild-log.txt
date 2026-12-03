@@ -2,8 +2,8 @@
 
 Date (UTC+7): 2026-12-02
 Repository: KaylahJin/CS361-Project
-Commit SHA: 467779459dbee33cac272040fb1d8b6b1921ea30
-Guide: docs/v5-reproducibility-deployment-guide.md
+Source revision: modified working tree; no commit SHA was recorded for the live run.
+Guide: docs/Deployment-Guide.md
 Prerequisite guide: docs/terraform-setup-guide.md
 Prerequisite guide: docs/project-setup-guide.md
 Sanitized command log: docs/evidence/final-02/deployment-command-log.txt
@@ -39,11 +39,19 @@ Redacted Terraform apply output: docs/evidence/final-02/terraform-apply-redacted
   ADMIN, and COMMITTEE: `student-screenshot.png`, `advisor-screenshot.png`,
   `staff-screenshot.png`, `admin-screenshot.png`, and
   `committee-screenshot.png`
+- The student screenshot shows a draft plan; the advisor screenshot shows 0
+  plans. These captures do not establish advisor assignment to the five students.
 - SRP login, GET /me, and GET /students/{id}: all five Student accounts
   returned HTTP 200 and the expected matching student record
-- `npm run verify:auth`: passed after correcting the verifier to use route methods
-- `npm run verify:roles`: partial; 8 plan checks failed because no demonstration
-  coop plans exist in the fresh database (expected IDs 1 and 2)
+- The recorded `npm run verify:auth` pass used declared HTTP methods for every
+  protected route, including write methods, and may have invoked write handlers.
+  The current verifier only probes GET routes with a real token; this correction
+  was not tested against AWS.
+- `npm run verify:roles`: PARTIAL; 8 checks for expected plan IDs 1 and 2
+  returned 404 during that run. Raw output was not retained. The separate
+  student screenshot shows a draft plan, so the exact stack/state and capture
+  times were not recorded consistently; no claim is made that the database had
+  zero plans.
 - Full unit suite after verifier/test timeout changes: 68 files, 1171 tests passed
 
 ## Rebuild status
@@ -52,14 +60,15 @@ PARTIALLY VERIFIED.
 
 A fresh g900-04 AWS stack was created from the repository. Infrastructure,
 database, API, web deployment, and sign-in/role mapping for all five roles were
-verified. The full role permission matrix and plan workflows remain unverified
-because the fresh database has no demonstration coop plans.
+verified. The full role permission matrix and plan workflows remain unverified. The
+partial role result and screenshots do not establish consistent plan visibility
+or advisor assignment.
 
 ## Missing live evidence
 
 The following are required and were not claimed:
 
-- demonstration plan seed and a passing complete role permission matrix
+- a raw `verify:roles` result and a passing complete role permission matrix
 - test account URL/account handoff
 - attachment browser upload/download flow
 - external tester sheet run
@@ -70,3 +79,8 @@ AWS deployment is not proven by static validation or unit tests.
 Credentials are usable, but fresh deployment and verification require an
 approved AWS resource scope, a lowercase unique name_prefix, and an explicit
 live apply.
+
+The full rebuild start/end timestamps and elapsed time were not captured.
+Elapsed time is not claimed; see the measurement limitation permitted for #273
+by #263. The partial `verify:roles` raw output was not retained; that check
+remains PARTIAL and is not marked as passed.
