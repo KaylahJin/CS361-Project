@@ -1,0 +1,86 @@
+# Issue 273 Final-02-1 Rebuild Log
+
+Date (UTC+7): 2026-12-02
+Repository: KaylahJin/CS361-Project
+Source revision: modified working tree; no commit SHA was recorded for the live run.
+Guide: docs/Deployment-Guide.md
+Prerequisite guide: docs/terraform-setup-guide.md
+Prerequisite guide: docs/project-setup-guide.md
+Sanitized command log: docs/evidence/final-02/deployment-command-log.txt
+Redacted Terraform plan output: docs/evidence/final-02/terraform-plan-redacted.txt
+Redacted Terraform apply output: docs/evidence/final-02/terraform-apply-redacted.txt
+
+## Verification performed
+
+- AWS Learner Lab credentials: usable for read-only identity checks
+- Terraform validate: passed
+- Frontend build: passed
+- Unit suite: 68 test files and 1171 tests passed
+- Terraform apply: 41 added, 0 changed, 0 destroyed
+- Schema, seed, V3 migrations, and V7 migrations: passed
+- API GET /companies: HTTP 200
+- `npm run verify:api`: PASS (`ALL CHECKS PASSED`), 2026-12-02 20:54:30–20:54:41 (UTC+7)
+  - `GET /companies/C112`: HTTP 200; all 8 checked fields matched the RDS row
+  - Unknown company ID: HTTP 404; blank ID: HTTP 400
+  - No-match company search: HTTP 200 with an empty array
+  - `GET /companies`: 103 rows; RDS count: 103
+- Database: 103 companies, 10 students, 64 positions
+- Web index: HTTP 200
+- Attachments bucket: created and private configuration applied
+- Cognito permanent test accounts: STUDENT, ADVISOR, STAFF, ADMIN, COMMITTEE,
+  plus an unmapped account; credential values are not stored in evidence
+- `npm run db:seed-users`: five approved role mappings upserted
+- `coop-seed.sql`: synthetic Student records S01–S05 loaded for IDs
+  6900000001–6900000005
+- `npm run db:seed-users`: five approved STUDENT accounts mapped in order to
+  IDs 6900000001–6900000005; account-to-record checks passed
+- SRP login and GET /me: all five roles returned HTTP 200 with the expected role
+- Authenticated post-login screenshots captured for STUDENT, ADVISOR, STAFF,
+  ADMIN, and COMMITTEE: `student-screenshot.png`, `advisor-screenshot.png`,
+  `staff-screenshot.png`, `admin-screenshot.png`, and
+  `committee-screenshot.png`
+- The student screenshot shows a draft plan; the advisor screenshot shows 0
+  plans. These captures do not establish advisor assignment to the five students.
+- SRP login, GET /me, and GET /students/{id}: all five Student accounts
+  returned HTTP 200 and the expected matching student record
+- The recorded `npm run verify:auth` pass used declared HTTP methods for every
+  protected route, including write methods, and may have invoked write handlers.
+  The current verifier only probes GET routes with a real token; this correction
+  was not tested against AWS.
+- `npm run verify:roles`: PARTIAL; 8 checks for expected plan IDs 1 and 2
+  returned 404 during that run. Raw output was not retained. The separate
+  student screenshot shows a draft plan, so the exact stack/state and capture
+  times were not recorded consistently; no claim is made that the database had
+  zero plans.
+- Full unit suite after verifier/test timeout changes: 68 files, 1171 tests passed
+
+## Rebuild status
+
+PARTIALLY VERIFIED.
+
+A fresh g900-04 AWS stack was created from the repository. Infrastructure,
+database, API, web deployment, and sign-in/role mapping for all five roles were
+verified. The full role permission matrix and plan workflows remain unverified. The
+partial role result and screenshots do not establish consistent plan visibility
+or advisor assignment.
+
+## Missing live evidence
+
+The following are required and were not claimed:
+
+- a raw `verify:roles` result and a passing complete role permission matrix
+- test account URL/account handoff
+- attachment browser upload/download flow
+- external tester sheet run
+
+## Known limitation
+
+AWS deployment is not proven by static validation or unit tests.
+Credentials are usable, but fresh deployment and verification require an
+approved AWS resource scope, a lowercase unique name_prefix, and an explicit
+live apply.
+
+The full rebuild start/end timestamps and elapsed time were not captured.
+Elapsed time is not claimed; see the measurement limitation permitted for #273
+by #263. The partial `verify:roles` raw output was not retained; that check
+remains PARTIAL and is not marked as passed.

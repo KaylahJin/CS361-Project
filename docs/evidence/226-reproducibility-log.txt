@@ -1,0 +1,132 @@
+# Issue 226 Reproducibility Evidence
+
+Date (UTC+7): 2026-12-02
+Repository: KaylahJin/CS361-Project
+Source revision: modified working tree; no commit SHA was recorded for the live run.
+Command shell: Windows PowerShell / Git Bash
+Platform: Windows
+
+## Verification checks and results
+
+1. Terraform validate
+   Result: PASS
+   Output: "Success! The configuration is valid."
+
+2. Terraform live rebuild
+   Result: PASS
+   Terraform apply: 41 added, 0 changed, 0 destroyed.
+   Redacted raw output:
+   - Plan: `./final-02/terraform-plan-redacted.txt`
+   - Apply: `./final-02/terraform-apply-redacted.txt`
+   Prefix: g900-04
+   Region: us-east-1
+   API: https://pc206wzwu4.execute-api.us-east-1.amazonaws.com
+   Web: http://g900-04-coop-web-<redacted>.s3-website-us-east-1.amazonaws.com
+   RDS: g900-04-coop-db-dev.cj8xh13jmcsz.us-east-1.rds.amazonaws.com
+
+3. Database load
+   Result: PASS
+   Companies: 103
+   Students: 10
+   Positions: 64
+   Schema, seed, V3 migrations, and V7 migrations completed with ON_ERROR_STOP.
+
+4. API verification
+   Result: PASS
+   `npm run verify:api`: PASS (`ALL CHECKS PASSED`).
+   GET by ID returned HTTP 200; API fields matched RDS; not-found responses
+   were HTTP 404/400; a no-match search returned HTTP 200 with an empty array;
+   API and RDS counts both returned 103.
+   Redacted terminal excerpt: `./final-02/deployment-command-log.txt`
+
+5. Web verification
+   Result: PASS
+   S3 website endpoint returned HTTP 200 after assets and index.html were uploaded.
+
+6. Frontend build
+   Result: PASS
+   Result: 1892 modules transformed; dist built successfully.
+   Note: Vite reported one bundle-size warning (>500 kB).
+
+7. AWS credentials
+   Result: PASS
+   aws sts get-caller-identity returned a valid Learner Lab assumed-role identity.
+   Account/role identifiers and IAM identity were observed but are not copied here.
+
+8. Test suite
+   Result: PASS
+   Final rerun: 68 test files passed, 1171 tests passed.
+   The migration test timeouts were raised from 5000 ms to 30000 ms.
+
+9. Cognito and role setup
+   Result: PASS for authentication and identity mapping.
+   Created permanent test accounts for STUDENT, ADVISOR, STAFF, ADMIN,
+   COMMITTEE, and one unmapped account. Password values are intentionally
+   omitted from this evidence.
+   `npm run db:seed-users` mapped all five approved role identities.
+   SRP login + GET /me returned HTTP 200 and the expected role for all five.
+   The recorded `npm run verify:auth` run passed its checks: public routes
+   returned 200, protected routes without/with a forged token returned 401,
+   and the valid unmapped account received 403. The mapped-account probes also
+   sent the routes' actual write methods; see section 11 for the safety limit.
+
+10. Role permission matrix
+   Result: PARTIAL.
+   The recorded `npm run verify:roles` result reported 8 plan-ID checks as
+   failing because expected plan IDs 1 and 2 returned 404. The raw output for
+   this run was not retained. The separately captured student screenshot shows
+   a draft plan, while the advisor screenshot shows 0 plans; therefore this
+   evidence does not establish that the database had no plans or that the
+   advisor could see the five mapped students. The exact stack/state and
+   capture times for those screenshots and the partial role run were not
+   recorded, so the results cannot be reconciled further.
+
+11. Authentication verifier correction
+   The recorded `npm run verify:auth` pass used the route's declared HTTP
+   method for authenticated probes, including write methods. Those probes
+   could invoke handlers and are not evidence of read-only verification.
+   The current source limits real-token probes to GET routes; this correction
+   has not been run against AWS.
+
+## Known blocker found
+
+The initial local infra/terraform/terraform.tfvars used name_prefix "G900-04".
+variables.tf requires lowercase name_prefix, so terraform plan stopped with
+"Invalid value for variable" before applying any resource.
+The local untracked value was corrected to lowercase "g900-04".
+The live apply added a separate g900-04 stack and did not destroy existing
+resources or change resources in the prior sawita stack.
+
+The Terraform apply output also warned that the Cognito user-pool client was
+not found during refresh and was removed from state, which may trigger
+recreation. The apply completed successfully; see the redacted Terraform logs.
+
+## Not claimed
+
+- Browser screenshots are present in `final-02/`: student, advisor, staff,
+  admin, and committee. The student screenshot shows a draft plan; the
+  advisor screenshot shows no plans.
+- No end-user tester sheet run is claimed.
+- Full role permission matrix and plan lifecycle are not verified. The
+  available screenshots and partial role result do not establish consistent
+  plan visibility or advisor assignment.
+- Private attachments bucket exists and has Block Public Access/encryption/AES256,
+  CORS, HTTPS-only policy, and lifecycle configured. It was not verified through
+  a browser attachment flow.
+
+## Evidence limitations
+
+- Start/end timestamps for the full rebuild and its elapsed time were not
+  captured. Elapsed time is not claimed; see the measurement limitation
+  permitted for #273 by #263.
+- Raw output for the partial `npm run verify:roles` run was not retained.
+  Its result remains PARTIAL and is not marked as passed.
+
+## Required follow-up evidence
+
+- Raw `verify:roles` output and a rerun against the same recorded stack/state,
+  or a documented limitation if that cannot be reproduced
+- Evidence reconciling student draft visibility with the advisor's empty view
+- screenshots login for STUDENT, ADVISOR, STAFF, ADMIN, COMMITTEE
+- tester rerun using the guide
+

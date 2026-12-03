@@ -62,18 +62,20 @@ const SAMPLE_IDS = {
   '{studentId}': process.env.OWN_STUDENT || '6600000001',
   '{companyId}': process.env.SAMPLE_COMPANY || 'C01',
   '{positionId}': process.env.SAMPLE_POSITION || 'POS001',
+  '{attachmentId}': '2147483647',
 };
 
-const toPath = (routeKey) =>
-  routeKey
-    .replace(/^[A-Z]+\s+/, '')
-    .replace(/\{[a-zA-Z]+\}/g, (match) => SAMPLE_IDS[match] ?? match);
+const toRoute = (routeKey) => {
+  const [method, ...pathParts] = routeKey.split(/\s+/);
+  const path = pathParts.join(' ').replace(/\{[a-zA-Z]+\}/g, (match) => SAMPLE_IDS[match] ?? match);
+  return { method, path };
+};
 
 // Must stay readable with no token at all.
-const PUBLIC_ROUTES = PUBLIC_ROUTES_DECLARED.map(toPath);
+const PUBLIC_ROUTES = PUBLIC_ROUTES_DECLARED.map(toRoute);
 
 // Behind the JWT authorizer.
-const PROTECTED_ROUTES = PRIVATE_ROUTES_DECLARED.map(toPath);
+const PROTECTED_ROUTES = PRIVATE_ROUTES_DECLARED.map(toRoute);
 
 function signIn({ userPoolId, clientId, email, password }) {
   const pool = new CognitoUserPool({ UserPoolId: userPoolId, ClientId: clientId });
@@ -90,7 +92,8 @@ function signIn({ userPoolId, clientId, email, password }) {
 
 const status = async (api, route, token) =>
   (
-    await fetch(`${api}${route}`, {
+    await fetch(`${api}${route.path}`, {
+      method: route.method,
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
   ).status;
@@ -121,19 +124,19 @@ async function main() {
 
   console.log('public routes, no token');
   for (const route of PUBLIC_ROUTES) {
-    check(`GET ${route}`, await status(api, route), 200);
+    check(`${route.method} ${route.path}`, await status(api, route), 200);
   }
   console.log();
 
   console.log('protected routes, no token');
   for (const route of PROTECTED_ROUTES) {
-    check(`GET ${route}`, await status(api, route), 401);
+    check(`${route.method} ${route.path}`, await status(api, route), 401);
   }
   console.log();
 
   console.log('protected routes, forged token');
   for (const route of PROTECTED_ROUTES) {
-    check(`GET ${route}`, await status(api, route, 'not.a.real.token'), 401);
+    check(`${route.method} ${route.path}`, await status(api, route, 'not.a.real.token'), 401);
   }
   console.log();
 
@@ -160,12 +163,10 @@ async function main() {
   console.log();
 
   console.log('protected routes, real token');
-  for (const route of PROTECTED_ROUTES) {
+  for (const route of PROTECTED_ROUTES.filter((route) => route.method === 'GET')) {
     const code = await status(api, route, idToken);
-    // Not a pass/fail check, because the right answer depends on how far the
-    // app_users table has got: 500 while the table does not exist, 401 once it
-    // does but this account has no row, 200 once it has one.
-    console.log(`  info  GET ${route}: ${code} (500 while app_users is absent; 403 once it exists but this sub is unmapped; 200 when mapped)`);
+    // Handler responses depend on the route and current seed data.
+    console.log(`  info  ${route.method} ${route.path}: ${code} (handler response for a mapped account)`);
   }
   console.log();
 
@@ -182,7 +183,7 @@ async function main() {
     });
     console.log('  ok    token acquired, so the account itself is valid');
     for (const route of PROTECTED_ROUTES) {
-      check(`GET ${route}`, await status(api, route, unmappedToken), 403);
+      check(`${route.method} ${route.path}`, await status(api, route, unmappedToken), 403);
     }
   } catch (err) {
     if (err?.code === 'UserNotFoundException' || /User does not exist/i.test(err?.message ?? '')) {

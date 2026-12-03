@@ -1,0 +1,42 @@
+# Student Cohort Mapping Evidence
+
+Date (UTC+7): 2026-12-02
+Environment: g900-04 Cognito pool and PostgreSQL database
+Passwords and Cognito `sub` values: intentionally not recorded
+
+## Seed and account mapping
+
+Loaded the ownership-guarded demo seed from `seed-ownership.sql` followed by
+`coop-seed.sql`. The five synthetic student records were mapped to the approved
+Cognito test accounts as follows:
+
+| Cognito account | Seed record | `students.student_id` |
+|---|---|---:|
+| `student1@example.com` | S01 | `6900000001` |
+| `student2@example.com` | S02 | `6900000002` |
+| `student3@example.com` | S03 | `6900000003` |
+| `student4@example.com` | S04 | `6900000004` |
+| `student5@example.com` | S05 | `6900000005` |
+
+`npm run db:seed-users` upserted the five approved STUDENT mappings. The
+unmapped authentication test account was not included in the mapping inputs.
+
+## Verification results
+
+| Check | Result |
+|---|---|
+| Seed student records exist for all five IDs | PASS |
+| SRP login and `GET /me` for each Student account | PASS — HTTP 200, role is STUDENT |
+| `GET /students/{id}` for each Student account | PASS — HTTP 200, returned record matches that account's mapped ID |
+| Passwords or Cognito `sub` values in evidence | NONE |
+| Full `npm run verify:roles` matrix | PARTIAL — separate demo coop plans are absent; see `cognito-auth-followup.txt` |
+
+See `docs/Deployment-Guide.md` for repeatable setup steps.
+
+## Advisor assignment limitation
+
+The table above records student-to-account mappings only; it does not prove
+advisor-to-student assignments. The captured advisor screenshot shows 0 plans,
+so successful visibility of these five students by `advisor1@example.com` is
+not claimed. The screenshot and the role-matrix run were not recorded with
+matching stack/state timestamps.
